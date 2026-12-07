@@ -1,4 +1,4 @@
-import { Link } from "../shims/next";
+import { Link } from "@/i18n/navigation";
 
 export default function ToolCard({ href, title }: { href: string; title: string }) {
   return (
