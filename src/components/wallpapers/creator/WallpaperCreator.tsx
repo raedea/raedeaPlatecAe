@@ -1,20 +1,8 @@
-"use client";
-
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from "react";
-import { useTranslations } from "@/shims/next";
-import DownloadButtons from "@/components/DownloadButtons";
-import {
-  wallpaperPalette,
-  wallpaperFamilies,
-  type PaletteShade,
-} from "@/data/wallpaperPalette";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import BottomSheet from "@/components/ui/BottomSheet";
+import DownloadButtons from "@/components/ui/DownloadButtons";
+import type { PaletteShade } from "@/data/wallpaperPalette";
 import {
   exportWallpaper,
   hsvToHex,
@@ -24,202 +12,25 @@ import {
   type WallpaperConfig,
   type WallpaperStyle,
 } from "@/lib/wallpaperExport";
+import {
+  DEFAULT_SHEET_VH,
+  FORMATS,
+  MAX_DIM,
+  MIN_DIM,
+  PRESETS,
+  STYLES,
+  findClosestShade,
+  isValidDim,
+  parseDim,
+} from "./utils";
+import { ColorPicker, PaletteContent } from "./ColorPicker";
 
-const FORMATS: ExportFormat[] = ["svg", "png", "webp", "pdf"];
-const STYLES: WallpaperStyle[] = ["solid", "linear", "radial"];
+/* ---------- واجهة EyeDropper (غير معرّفة في أنواع TypeScript القياسية) ---------- */
 
-const MIN_DIM = 100;
-const MAX_DIM = 7680;
+type EyeDropperResult = { sRGBHex: string };
+type EyeDropperCtor = new () => { open: () => Promise<EyeDropperResult> };
 
-const DEFAULT_SHEET_VH = 50;
-const MAX_SHEET_VH = 93;
-const MIN_SHEET_VH = 20;
-const CLOSE_SHEET_VH = 25;
-
-type Preset = { key: string; width: number; height: number; label: string };
-
-const PRESETS: Preset[] = [
-  { key: "fhd", width: 1920, height: 1080, label: "1920 × 1080 (Full HD 16:9)" },
-  { key: "qhd", width: 2560, height: 1440, label: "2560 × 1440 (2K QHD)" },
-  { key: "uhd", width: 3840, height: 2160, label: "3840 × 2160 (4K UHD)" },
-  { key: "story", width: 1080, height: 1920, label: "1080 × 1920 (Story / Reels 9:16)" },
-  { key: "square", width: 1080, height: 1080, label: "1080 × 1080 (Square 1:1)" },
-  { key: "og", width: 1200, height: 630, label: "1200 × 630 (Open Graph)" },
-];
-
-const ALL_SHADES: PaletteShade[] = [
-  ...wallpaperPalette,
-  ...wallpaperFamilies.flatMap((f) => f.shades),
-];
-
-function hexToRgbTuple(hex: string): [number, number, number] {
-  const n = parseInt(hex.replace("#", ""), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function findClosestShade(hex: string): PaletteShade | undefined {
-  const target = hex.toUpperCase();
-
-  const exact = ALL_SHADES.find((s) => s.hex.toUpperCase() === target);
-  if (exact) return exact;
-
-  const [r, g, b] = hexToRgbTuple(target);
-  let best: PaletteShade | undefined;
-  let bestDist = Infinity;
-
-  for (const shade of ALL_SHADES) {
-    const [sr, sg, sb] = hexToRgbTuple(shade.hex);
-    const dist = (r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2;
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = shade;
-    }
-  }
-
-  return best;
-}
-
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
-function parseDim(raw: string): number | null {
-  if (raw.trim() === "") return null;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return null;
-  return Math.round(n);
-}
-
-function isValidDim(n: number | null): n is number {
-  return n !== null && n >= MIN_DIM && n <= MAX_DIM;
-}
-
-function chunk<T>(arr: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
-
-type PickerSurfaceProps = {
-  x: number;
-  y: number;
-  onChange: (x: number, y: number) => void;
-  background: string;
-  color: string;
-  label: string;
-  className?: string;
-};
-
-function PickerSurface({
-  x,
-  y,
-  onChange,
-  background,
-  color,
-  label,
-  className = "",
-}: PickerSurfaceProps) {
-  const [dragging, setDragging] = useState(false);
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  const update = (clientX: number, clientY: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    onChange(
-      clamp01((clientX - r.left) / r.width),
-      clamp01((clientY - r.top) / r.height),
-    );
-  };
-
-  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    update(e.clientX, e.clientY);
-  };
-
-  const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragging) update(e.clientX, e.clientY);
-  };
-
-  const end = () => setDragging(false);
-
-  const pointStyle = {
-    left: `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`,
-    top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
-  };
-
-  return (
-    <div
-      ref={ref}
-      role="slider"
-      aria-label={label}
-      aria-valuenow={Math.round(x * 100)}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      tabIndex={0}
-      className={`relative touch-none select-none ${className}`}
-      style={{ background }}
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
-    >
-      <div
-        className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
-        style={{ ...pointStyle, backgroundColor: color }}
-      />
-      {dragging && (
-        <div
-          className="pointer-events-none absolute z-10 h-16 w-16 rounded-full border-4 border-white shadow-xl"
-          style={{
-            ...pointStyle,
-            backgroundColor: color,
-            transform: "translate(-50%, calc(-100% - 3rem))",
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-function ColorPicker({
-  hue,
-  sat,
-  val,
-  onChange,
-  labels,
-}: {
-  hue: number;
-  sat: number;
-  val: number;
-  onChange: (h: number, s: number, v: number) => void;
-  labels: { area: string; hue: string };
-}) {
-  const current = hsvToHex(hue, sat, val);
-
-  return (
-    <div className="space-y-4">
-      <PickerSurface
-        label={labels.area}
-        className="h-48 w-full rounded-2xl"
-        x={sat}
-        y={1 - val}
-        color={current}
-        background={`linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, hsl(${hue} 100% 50%))`}
-        onChange={(x, y) => onChange(hue, x, 1 - y)}
-      />
-      <PickerSurface
-        label={labels.hue}
-        className="h-6 w-full rounded-full"
-        x={hue / 360}
-        y={0.5}
-        color={hsvToHex(hue, 1, 1)}
-        background="linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)"
-        onChange={(x) => onChange(Math.min(359.9, x * 360), sat, val)}
-      />
-    </div>
-  );
-}
+/* ---------- أزرار صغيرة ---------- */
 
 function Chip({
   active,
@@ -243,100 +54,6 @@ function Chip({
     >
       {children}
     </button>
-  );
-}
-
-function BottomSheet({
-  open,
-  onClose,
-  title,
-  closeLabel,
-  vh,
-  onVhChange,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  closeLabel: string;
-  vh: number;
-  onVhChange: (vh: number) => void;
-  children: ReactNode;
-}) {
-  const dragging = useRef(false);
-  const [isDragging, setIsDragging] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragging.current = true;
-    setIsDragging(true);
-  };
-
-  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
-    const pct = ((window.innerHeight - e.clientY) / window.innerHeight) * 100;
-    onVhChange(Math.min(MAX_SHEET_VH, Math.max(MIN_SHEET_VH, pct)));
-  };
-
-  const onHandleUp = () => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    setIsDragging(false);
-
-    if (vh < CLOSE_SHEET_VH) {
-      // إنزال سلس حتى الإغلاق بدلاً من الاختفاء المفاجئ
-      onVhChange(0);
-      window.setTimeout(onClose, 300);
-    }
-  };
-
-  return (
-    <div
-      role="dialog"
-      aria-label={title}
-      aria-modal="false"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center"
-    >
-      <div
-        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] ${
-          isDragging ? "" : "transition-[height] duration-300 ease-out"
-        }`}
-        style={{ height: `${vh}vh` }}
-      >
-        <div
-          onPointerDown={onHandleDown}
-          onPointerMove={onHandleMove}
-          onPointerUp={onHandleUp}
-          onPointerCancel={onHandleUp}
-          className="flex cursor-grab touch-none justify-center py-3"
-          aria-hidden="true"
-        >
-          <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-        </div>
-
-        <div className="flex items-center justify-between px-4 pb-3">
-          <h3 className="text-sm font-semibold">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-          >
-            {closeLabel}
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 pb-6">{children}</div>
-      </div>
-    </div>
   );
 }
 
@@ -369,118 +86,7 @@ function ColorCircleButton({
   );
 }
 
-function Swatch({
-  shade,
-  label,
-  onPick,
-}: {
-  shade: PaletteShade;
-  label: string;
-  onPick: (shade: PaletteShade) => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={() => onPick(shade)}
-      className="h-10 w-10 rounded-full border border-black/10 transition hover:scale-110"
-      style={{ background: shade.hex }}
-    />
-  );
-}
-
-function ChevronButton({
-  expanded,
-  label,
-  onClick,
-}: {
-  expanded: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={expanded}
-      className="flex items-center gap-2 rounded-full bg-neutral-100 px-4 py-2 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
-    >
-      <span>{label}</span>
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-        aria-hidden="true"
-      >
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-    </button>
-  );
-}
-
-function PaletteContent({
-  labels,
-  tc,
-  currentName,
-  onPick,
-}: {
-  labels: { showAll: string; back: string };
-  tc: (key: string) => string;
-  currentName: string;
-  onPick: (shade: PaletteShade) => void;
-}) {
-  const [expanded, setExpanded] = useState(false);
-
-  const renderSwatch = (shade: PaletteShade) => (
-    <Swatch
-      key={shade.key}
-      shade={shade}
-      label={tc(shade.key)}
-      onPick={onPick}
-    />
-  );
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-center gap-3">
-        <span className="text-base font-semibold">{currentName}</span>
-        <ChevronButton
-          expanded={expanded}
-          label={expanded ? labels.back : labels.showAll}
-          onClick={() => setExpanded((v) => !v)}
-        />
-      </div>
-
-      {!expanded ? (
-        <div className="grid grid-cols-7 justify-items-center gap-2">
-          {wallpaperPalette.map(renderSwatch)}
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {wallpaperFamilies.map((family) => (
-            <div key={family.key} className="space-y-2">
-              {chunk(family.shades, 7).map((row, i) => (
-                <div
-                  key={i}
-                  className="grid grid-cols-7 justify-items-center gap-2"
-                >
-                  {row.map(renderSwatch)}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+/* ---------- المكوّن الرئيسي ---------- */
 
 export default function WallpaperCreator() {
   const t = useTranslations("wallpaper");
@@ -545,14 +151,16 @@ export default function WallpaperCreator() {
   const currentShade = findClosestShade(activeHex);
   const currentName = currentShade ? tc(currentShade.key) : activeHex;
 
-  const canUseEyeDropper =
-    typeof window !== "undefined" && "EyeDropper" in window;
+  const EyeDropperApi =
+    typeof window !== "undefined"
+      ? (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper
+      : undefined;
+  const canUseEyeDropper = Boolean(EyeDropperApi);
 
   const pickFromScreen = async () => {
-    if (!canUseEyeDropper) return;
+    if (!EyeDropperApi) return;
     try {
-      // @ts-expect-error EyeDropper غير مُعرَّف في أنواع TypeScript القياسية
-      const result = await new window.EyeDropper().open();
+      const result = await new EyeDropperApi().open();
       const parsed = hexToHsv(result.sRGBHex);
       if (parsed) setCurrentHsv(parsed);
     } catch {
