@@ -1,16 +1,18 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import { fileURLToPath, URL } from 'node:url';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 
-// https://vitejs.dev/config/
+const root = fileURLToPath(new URL(".", import.meta.url));
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
-  optimizeDeps: {
-    exclude: ['lucide-react'],
+    alias: [
+      // @/components/Header  →  <root>/components/Header
+      { find: /^@\//, replacement: root },
+      // أي import من "next-intl" يذهب إلى طبقة الترجمة المحلية
+      { find: /^next-intl$/, replacement: `${root}i18n/next-intl.tsx` },
+    ],
   },
 });
