@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* خط النظام: يختار المتصفح الخط الأصلي لجهاز المستخدم */
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", "Noto Sans Arabic", sans-serif;
+
+  /* ألوان المظهر الداكن في كل الموقع */
+  --color-neutral-900: #121212;  /* الهيدر + القائمة الجانبية */
+  --color-neutral-800: #1e1e1e;  /* البطاقات (أفتح قليلاً لتتميز عن الخلفية) */
+}
+
+/* Mobile < 768px, Desktop/iPad = md (768px) */
+
+:root {
+  --background: #FAFAFA;
+  --foreground: #000000;
+}
+
+.dark {
+  --background: #121212;
+  --foreground: #ffffff;
+}
