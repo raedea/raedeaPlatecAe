@@ -1,4 +1,5 @@
-import { Link, useTranslations } from "../shims/next";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 export default function Footer() {
   const t = useTranslations();
