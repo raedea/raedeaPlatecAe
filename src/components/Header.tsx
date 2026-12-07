@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Link, useTranslations } from "../shims/next";
-import { AuthButtons, SideMenu } from "./SideMenu";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { SideMenu } from "./SideMenu";
+import { AuthButtons } from "./SideMenu/Auth";
 
 export default function Header() {
   const t = useTranslations();
@@ -46,6 +48,7 @@ export default function Header() {
             {t("siteName")}
           </Link>
 
+          {/* أزرار الدخول وإنشاء الحساب: كمبيوتر فقط (768px فأكثر) */}
           <div className="absolute end-10 hidden md:flex min-[102.5rem]:end-[clamp(2.5rem,3.33vw,4rem)]">
             <AuthButtons compact />
           </div>
