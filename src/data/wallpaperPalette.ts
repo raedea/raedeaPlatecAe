@@ -1,3 +1,44 @@
+export type PaletteShade = {
+  key: string;
+  hex: string;
+};
+
+export type PaletteFamily = {
+  key: string;
+  shades: PaletteShade[];
+};
+
+export const wallpaperPalette: PaletteShade[] = [
+  { key: "white", hex: "#FFFFFF" },
+  { key: "black", hex: "#000000" },
+  { key: "gray", hex: "#808080" },
+  { key: "red", hex: "#FF0000" },
+  { key: "orange", hex: "#FFA500" },
+  { key: "yellow", hex: "#FFFF00" },
+  { key: "green", hex: "#008000" },
+  { key: "blue", hex: "#0000FF" },
+  { key: "purple", hex: "#800080" },
+  { key: "pink", hex: "#F472B6" },
+  { key: "sky_blue", hex: "#87CEEB" },
+  { key: "brown", hex: "#A52A2A" },
+  { key: "light_gray", hex: "#D3D3D3" },
+  { key: "silver", hex: "#C0C0C0" },
+  { key: "pastel_red", hex: "#FF6961" },
+  { key: "coral", hex: "#FF7F50" },
+  { key: "peach", hex: "#FFE5B4" },
+  { key: "apricot", hex: "#FBCEB1" },
+  { key: "gold", hex: "#FFD700" },
+  { key: "lemon", hex: "#FFF700" },
+  { key: "light_green", hex: "#90EE90" },
+  { key: "lime", hex: "#00FF00" },
+  { key: "navy", hex: "#000080" },
+  { key: "turquoise", hex: "#40E0D0" },
+  { key: "violet", hex: "#8F00FF" },
+  { key: "lavender", hex: "#E6E6FA" },
+  { key: "fuchsia", hex: "#FF00FF" },
+  { key: "magenta", hex: "#FF0090" },
+];
+
 export const wallpaperFamilies: PaletteFamily[] = [
   {
     key: "white",
