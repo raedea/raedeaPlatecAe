@@ -9,6 +9,7 @@ import {
   type PaletteShade,
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
+import XIcon from "@/components/icons/XIcon";
 import { chunk, clamp01 } from "./utils";
 
 /* ---------- منتقي الألوان المخصص ---------- */
@@ -159,54 +160,78 @@ function Swatch({
   );
 }
 
-function ChevronButton({
+/* الشريط العلوي للوحة: يُعرض داخل هيدر BottomSheet الثابت */
+export function PaletteHeader({
   expanded,
-  label,
-  onClick,
+  onToggle,
+  onClose,
+  labels,
+  currentName,
 }: {
   expanded: boolean;
-  label: string;
-  onClick: () => void;
+  onToggle: () => void;
+  onClose: () => void;
+  labels: { showAll: string; back: string; close: string };
+  currentName: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={expanded}
-      className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
-    >
-      <span>{label}</span>
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-        aria-hidden="true"
-      >
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-    </button>
+    <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
+      {/* البداية: عرض الكل / رجوع مع السهم */}
+      <div className="justify-self-start">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+        >
+          <span>{expanded ? labels.back : labels.showAll}</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      {/* المنتصف: اسم اللون الحالي */}
+      <span className="max-w-[10rem] truncate text-center text-base font-semibold">
+        {currentName}
+      </span>
+
+      {/* النهاية: زر الإغلاق، ليبقى الاسم في المنتصف تماماً */}
+      <div className="justify-self-end">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={labels.close}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-600 transition hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        >
+          <XIcon />
+        </button>
+      </div>
+    </div>
   );
 }
 
+/* شبكة الألوان فقط (بدون شريط) */
 export function PaletteContent({
-  labels,
+  expanded,
   tc,
-  currentName,
   onPick,
 }: {
-  labels: { showAll: string; back: string };
+  expanded: boolean;
   tc: (key: string) => string;
-  currentName: string;
   onPick: (shade: PaletteShade) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-
   const renderSwatch = (shade: PaletteShade) => (
     <Swatch
       key={shade.key}
@@ -217,50 +242,27 @@ export function PaletteContent({
   );
 
   return (
-    <div>
-      {/* الشريط العلوي: ثابت أثناء التمرير، ارتفاعه 60px */}
-      <div className="sticky top-0 z-10 -mx-4 grid h-[60px] grid-cols-[1fr_auto_1fr] items-center border-b border-black/10 bg-white px-4 dark:border-white/10 dark:bg-[#1e1e1e]">
-        {/* جهة البداية: عرض الكل / رجوع مع السهم */}
-        <div className="justify-self-start">
-          <ChevronButton
-            expanded={expanded}
-            label={expanded ? labels.back : labels.showAll}
-            onClick={() => setExpanded((v) => !v)}
-          />
+    <div className="pt-4">
+      {!expanded ? (
+        <div className="grid grid-cols-7 justify-items-center gap-2">
+          {wallpaperPalette.map(renderSwatch)}
         </div>
-
-        {/* المنتصف: اسم اللون الحالي */}
-        <span className="max-w-[10rem] truncate text-center text-base font-semibold">
-          {currentName}
-        </span>
-
-        {/* جهة النهاية: مساحة موازية للبداية للحفاظ على تمركز الاسم */}
-        <div aria-hidden="true" className="justify-self-end" />
-      </div>
-
-      {/* شبكة الألوان: تباعد علوي pt-4 */}
-      <div className="pt-4">
-        {!expanded ? (
-          <div className="grid grid-cols-7 justify-items-center gap-2">
-            {wallpaperPalette.map(renderSwatch)}
-          </div>
-        ) : (
-          <div className="space-y-5">
-            {wallpaperFamilies.map((family) => (
-              <div key={family.key} className="space-y-2">
-                {chunk(family.shades, 7).map((row, i) => (
-                  <div
-                    key={i}
-                    className="grid grid-cols-7 justify-items-center gap-2"
-                  >
-                    {row.map(renderSwatch)}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      ) : (
+        <div className="space-y-5">
+          {wallpaperFamilies.map((family) => (
+            <div key={family.key} className="space-y-2">
+              {chunk(family.shades, 7).map((row, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-7 justify-items-center gap-2"
+                >
+                  {row.map(renderSwatch)}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
