@@ -23,7 +23,7 @@ import {
   isValidDim,
   parseDim,
 } from "./utils";
-import { ColorPicker, PaletteContent } from "./ColorPicker";
+import { ColorPicker, PaletteContent, PaletteHeader } from "./ColorPicker";
 
 /* ---------- أزرار صغيرة ---------- */
 
@@ -114,6 +114,7 @@ export default function WallpaperCreator() {
   >(null);
   const [sheetVh, setSheetVh] = useState(DEFAULT_SHEET_VH);
   const [activeTarget, setActiveTarget] = useState<"primary" | "secondary">("primary");
+  const [paletteExpanded, setPaletteExpanded] = useState(false);
 
   const [wInput, setWInput] = useState("1920");
   const [hInput, setHInput] = useState("1080");
@@ -293,11 +294,19 @@ export default function WallpaperCreator() {
         closeLabel={t("close")}
         vh={sheetVh}
         onVhChange={setSheetVh}
+        header={
+          <PaletteHeader
+            expanded={paletteExpanded}
+            onToggle={() => setPaletteExpanded((v) => !v)}
+            onClose={closeSheet}
+            labels={{ showAll: t("showAll"), back: t("back"), close: t("close") }}
+            currentName={currentName}
+          />
+        }
       >
         <PaletteContent
-          labels={{ showAll: t("showAll"), back: t("back") }}
+          expanded={paletteExpanded}
           tc={tc}
-          currentName={currentName}
           onPick={applyPaletteColor}
         />
       </BottomSheet>
