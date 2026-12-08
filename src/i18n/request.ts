@@ -2,7 +2,7 @@ import { defaultLocale, type Locale } from "./routing";
 
 export type Messages = Record<string, unknown>;
 
-// قائمة ملفات الترجمة داخل كل لغة (مطابقة لمجلد messages الأصلي)
+// قائمة ملفات الترجمة داخل كل لغة (مطابقة لمجلد public/messages)
 const NAMESPACE_FILES = [
   "common.json",
   "cards.json",
@@ -15,8 +15,14 @@ const cache = new Map<Locale, Promise<Messages>>();
 async function loadLocaleFiles(locale: Locale): Promise<Messages> {
   const parts = await Promise.all(
     NAMESPACE_FILES.map(async (file) => {
-      const res = await fetch(`/messages/${locale}/${file}`);
-      return res.ok ? ((await res.json()) as Messages) : {};
+      try {
+        const res = await fetch(`/messages/${locale}/${file}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()) as Messages;
+      } catch (err) {
+        console.error(`[i18n] تعذّر تحميل ${locale}/${file}`, err);
+        return {};
+      }
     }),
   );
   return Object.assign({}, ...parts);
