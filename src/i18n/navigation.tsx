@@ -13,11 +13,11 @@ export function useLocale(): Locale {
   return getLocaleFromPath(useLocation().pathname);
 }
 
-// يستخدم بدل Link من next-intl: href بدون بادئة، والبادئة تُضاف تلقائياً
 type LinkProps = Omit<ComponentProps<typeof RouterLink>, "to"> & {
   href: string;
 };
 
+// بديل Link من next-intl: href بدون بادئة، والبادئة تُضاف تلقائياً
 export function Link({ href, ...props }: LinkProps) {
   const locale = useLocale();
   return <RouterLink to={withLocale(href, locale)} {...props} />;
