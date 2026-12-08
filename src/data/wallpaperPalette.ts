@@ -193,12 +193,12 @@ export const wallpaperFamilies: PaletteFamily[] = [
   {
     key: "pink",
     shades: [
+      { key: "pink", hex: "#F472B6" },
       { key: "pastel_pink", hex: "#FFD1DC" },
       { key: "light_pink", hex: "#FFB6C1" },
       { key: "baby_pink", hex: "#F4C2C2" },
       { key: "dusty_rose", hex: "#C9A9A6" },
       { key: "coral_pink", hex: "#F88379" },
-      { key: "pink", hex: "#F472B6" },
       { key: "hot_pink", hex: "#FF69B4" },
       { key: "rose_gold", hex: "#B76E79" },
       { key: "blush", hex: "#DE5D83" },
