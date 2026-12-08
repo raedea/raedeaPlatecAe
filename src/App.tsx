@@ -31,9 +31,14 @@ function Shell() {
 
   useEffect(() => {
     let active = true;
-    loadMessages(locale).then((messages) => {
-      if (active) setLoaded({ locale, messages });
-    });
+    loadMessages(locale)
+      .catch((err) => {
+        console.error("[i18n] فشل تحميل الترجمات", err);
+        return {} as Messages;
+      })
+      .then((messages) => {
+        if (active) setLoaded({ locale, messages });
+      });
     return () => {
       active = false;
     };
@@ -44,7 +49,7 @@ function Shell() {
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   }, [locale]);
 
-  // لا نعرض شيئاً حتى تُحمَّل ترجمات اللغة الحالية، لتجنب ظهور مفاتيح خام
+  // لا نعرض شيئاً حتى تُحمَّل ترجمات اللغة الحالية
   if (!loaded || loaded.locale !== locale) return null;
 
   return (
@@ -62,7 +67,7 @@ function Shell() {
   );
 }
 
-// الجذر الإنجليزي: إذا كانت لغة الجهاز عربية نحوّل إلى /ar
+// الجذر: إذا كانت لغة الجهاز عربية نحوّل إلى /ar
 function RootRoute() {
   if (detectLocale() === "ar") return <Navigate to="/ar" replace />;
   return <HomePage />;
