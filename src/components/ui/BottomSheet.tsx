@@ -17,6 +17,7 @@ export default function BottomSheet({
   closeLabel,
   vh,
   onVhChange,
+  header,
   children,
 }: {
   open: boolean;
@@ -25,6 +26,8 @@ export default function BottomSheet({
   closeLabel: string;
   vh: number;
   onVhChange: (vh: number) => void;
+  /** إن وُجد يحل محل صف العنوان الافتراضي، ويكون جزءاً من الهيدر الثابت مع المقبض */
+  header?: ReactNode;
   children: ReactNode;
 }) {
   const dragging = useRef(false);
@@ -76,29 +79,41 @@ export default function BottomSheet({
         }`}
         style={{ height: `${vh}vh` }}
       >
+        {/* الهيدر الموحد: المقبض + الشريط في كتلة واحدة لا تتمرر */}
         <div
-          onPointerDown={onHandleDown}
-          onPointerMove={onHandleMove}
-          onPointerUp={onHandleUp}
-          onPointerCancel={onHandleUp}
-          className="flex cursor-grab touch-none justify-center py-3"
-          aria-hidden="true"
+          className={`shrink-0 ${
+            header ? "border-b border-black/10 dark:border-white/10" : ""
+          }`}
         >
-          <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-        </div>
-
-        <div className="flex items-center justify-between px-4 pb-3">
-          <h3 className="text-sm font-semibold">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          <div
+            onPointerDown={onHandleDown}
+            onPointerMove={onHandleMove}
+            onPointerUp={onHandleUp}
+            onPointerCancel={onHandleUp}
+            className="flex cursor-grab touch-none justify-center py-3"
+            aria-hidden="true"
           >
-            {closeLabel}
-          </button>
+            <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+          </div>
+
+          {header ?? (
+            <div className="flex items-center justify-between px-4 pb-3">
+              <h3 className="text-sm font-semibold">{title}</h3>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              >
+                {closeLabel}
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 pb-6">{children}</div>
+        {/* المحتوى فقط هو القابل للتمرير */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          {children}
+        </div>
       </div>
     </div>
   );
