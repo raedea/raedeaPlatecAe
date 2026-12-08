@@ -173,7 +173,7 @@ function ChevronButton({
       type="button"
       onClick={onClick}
       aria-expanded={expanded}
-      className="flex items-center gap-2 rounded-full bg-neutral-100 px-4 py-2 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+      className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
     >
       <span>{label}</span>
       <svg
@@ -217,36 +217,50 @@ export function PaletteContent({
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-center gap-3">
-        <span className="text-base font-semibold">{currentName}</span>
-        <ChevronButton
-          expanded={expanded}
-          label={expanded ? labels.back : labels.showAll}
-          onClick={() => setExpanded((v) => !v)}
-        />
+    <div>
+      {/* الشريط العلوي: ثابت أثناء التمرير، ارتفاعه 60px */}
+      <div className="sticky top-0 z-10 -mx-4 grid h-[60px] grid-cols-[1fr_auto_1fr] items-center border-b border-black/10 bg-white px-4 dark:border-white/10 dark:bg-[#1e1e1e]">
+        {/* جهة البداية: عرض الكل / رجوع مع السهم */}
+        <div className="justify-self-start">
+          <ChevronButton
+            expanded={expanded}
+            label={expanded ? labels.back : labels.showAll}
+            onClick={() => setExpanded((v) => !v)}
+          />
+        </div>
+
+        {/* المنتصف: اسم اللون الحالي */}
+        <span className="max-w-[10rem] truncate text-center text-base font-semibold">
+          {currentName}
+        </span>
+
+        {/* جهة النهاية: مساحة موازية للبداية للحفاظ على تمركز الاسم */}
+        <div aria-hidden="true" className="justify-self-end" />
       </div>
 
-      {!expanded ? (
-        <div className="grid grid-cols-7 justify-items-center gap-2">
-          {wallpaperPalette.map(renderSwatch)}
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {wallpaperFamilies.map((family) => (
-            <div key={family.key} className="space-y-2">
-              {chunk(family.shades, 7).map((row, i) => (
-                <div
-                  key={i}
-                  className="grid grid-cols-7 justify-items-center gap-2"
-                >
-                  {row.map(renderSwatch)}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+      {/* شبكة الألوان: تباعد علوي pt-4 */}
+      <div className="pt-4">
+        {!expanded ? (
+          <div className="grid grid-cols-7 justify-items-center gap-2">
+            {wallpaperPalette.map(renderSwatch)}
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {wallpaperFamilies.map((family) => (
+              <div key={family.key} className="space-y-2">
+                {chunk(family.shades, 7).map((row, i) => (
+                  <div
+                    key={i}
+                    className="grid grid-cols-7 justify-items-center gap-2"
+                  >
+                    {row.map(renderSwatch)}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
