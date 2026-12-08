@@ -9,7 +9,7 @@ export type PaletteFamily = {
 };
 
 export const wallpaperPalette: PaletteShade[] = [
-  { key: "white", hex: "#FFFFFF" },
+  { a: "white", hex: "#FFFFFF" },
   { key: "black", hex: "#000000" },
   { key: "gray", hex: "#808080" },
   { key: "red", hex: "#FF0000" },
