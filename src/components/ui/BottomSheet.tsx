@@ -1,0 +1,105 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
+
+export const MAX_SHEET_VH = 93;
+export const MIN_SHEET_VH = 20;
+export const CLOSE_SHEET_VH = 25;
+
+export default function BottomSheet({
+  open,
+  onClose,
+  title,
+  closeLabel,
+  vh,
+  onVhChange,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  closeLabel: string;
+  vh: number;
+  onVhChange: (vh: number) => void;
+  children: ReactNode;
+}) {
+  const dragging = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragging.current = true;
+    setIsDragging(true);
+  };
+
+  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragging.current) return;
+    const pct = ((window.innerHeight - e.clientY) / window.innerHeight) * 100;
+    onVhChange(Math.min(MAX_SHEET_VH, Math.max(MIN_SHEET_VH, pct)));
+  };
+
+  const onHandleUp = () => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    setIsDragging(false);
+
+    if (vh < CLOSE_SHEET_VH) {
+      // إنزال سلس حتى الإغلاق بدلاً من الاختفاء المفاجئ
+      onVhChange(0);
+      window.setTimeout(onClose, 300);
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-label={title}
+      aria-modal="false"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center"
+    >
+      <div
+        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] ${
+          isDragging ? "" : "transition-[height] duration-300 ease-out"
+        }`}
+        style={{ height: `${vh}vh` }}
+      >
+        <div
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+          className="flex cursor-grab touch-none justify-center py-3"
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+        </div>
+
+        <div className="flex items-center justify-between px-4 pb-3">
+          <h3 className="text-sm font-semibold">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          >
+            {closeLabel}
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 pb-6">{children}</div>
+      </div>
+    </div>
+  );
+}
