@@ -11,7 +11,7 @@ import {
 import { hsvToHex } from "@/lib/wallpaperExport";
 import XIcon from "@/components/icons/XIcon";
 import { chunk, clamp01 } from "./utils";
-
+a
 /* ---------- منتقي الألوان المخصص ---------- */
 
 type PickerSurfaceProps = {
