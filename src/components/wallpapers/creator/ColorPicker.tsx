@@ -10,6 +10,8 @@ import {
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
 import XIcon from "@/components/icons/XIcon";
+import GridIcon from "@/components/icons/GridIcon";
+import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
 
 /* ---------- منتقي الألوان المخصص ---------- */
@@ -162,43 +164,44 @@ function Swatch({
 
 /* الشريط العلوي للوحة: يُعرض داخل هيدر BottomSheet الثابت */
 export function PaletteHeader({
-  expanded,
-  onToggle,
+  listView,
+  showAll,
+  onToggleList,
+  onToggleAll,
   onClose,
   labels,
   currentName,
 }: {
-  expanded: boolean;
-  onToggle: () => void;
+  listView: boolean;
+  showAll: boolean;
+  onToggleList: () => void;
+  onToggleAll: () => void;
   onClose: () => void;
-  labels: { showAll: string; back: string; close: string };
+  labels: { showAll: string; back: string; close: string; listView: string };
   currentName: string;
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      {/* البداية: عرض الكل / رجوع مع السهم */}
+      {/* البداية (يمين في العربية): أيقونة الشبكة / القائمة */}
       <div className="justify-self-start">
         <button
           type="button"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          className="flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+          onClick={onToggleList}
+          disabled={showAll}
+          aria-label={labels.listView}
+          aria-pressed={listView}
+          title={labels.listView}
+          className={`flex h-10 w-10 items-center justify-center rounded-full transition disabled:opacity-40 ${
+            listView
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
+          }`}
         >
-          <span>{expanded ? labels.back : labels.showAll}</span>
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          >
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+          {listView ? (
+            <GridIcon className="size-5" />
+          ) : (
+            <ListIcon className="size-5" />
+          )}
         </button>
       </div>
 
@@ -207,8 +210,20 @@ export function PaletteHeader({
         {currentName}
       </span>
 
-      {/* النهاية: زر الإغلاق، ليبقى الاسم في المنتصف تماماً */}
-      <div className="justify-self-end">
+      {/* النهاية: عرض الكل + الإغلاق */}
+      <div className="flex items-center gap-2 justify-self-end">
+        <button
+          type="button"
+          onClick={onToggleAll}
+          aria-pressed={showAll}
+          className={`h-10 whitespace-nowrap rounded-full px-4 text-sm transition ${
+            showAll
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
+          }`}
+        >
+          {showAll ? labels.back : labels.showAll}
+        </button>
         <button
           type="button"
           onClick={onClose}
@@ -222,47 +237,63 @@ export function PaletteHeader({
   );
 }
 
-/* شبكة الألوان فقط (بدون شريط) */
+/* محتوى اللوحة حسب الوضع */
 export function PaletteContent({
-  expanded,
+  listView,
+  showAll,
   tc,
   onPick,
 }: {
-  expanded: boolean;
+  listView: boolean;
+  showAll: boolean;
   tc: (key: string) => string;
   onPick: (shade: PaletteShade) => void;
 }) {
-  const renderSwatch = (shade: PaletteShade) => (
-    <Swatch
+  const row = (shade: PaletteShade) => (
+    <button
       key={shade.key}
-      shade={shade}
-      label={tc(shade.key)}
-      onPick={onPick}
-    />
+      type="button"
+      onClick={() => onPick(shade)}
+      className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-start transition hover:bg-black/5 dark:hover:bg-white/10"
+    >
+      <span
+        aria-hidden="true"
+        className="h-10 w-10 shrink-0 rounded-full border border-black/10"
+        style={{ background: shade.hex }}
+      />
+      <span className="text-base">{tc(shade.key)}</span>
+    </button>
   );
 
+  // عرض الكل: كل الألوان واحداً تحت الآخر، بترتيب العائلات
+  if (showAll) {
+    return (
+      <div className="flex flex-col gap-1 pt-4">
+        {wallpaperFamilies.flatMap((family) => family.shades).map(row)}
+      </div>
+    );
+  }
+
+  // قائمة الـ28 لوناً واحداً تحت الآخر مع الاسم
+  if (listView) {
+    return (
+      <div className="flex flex-col gap-1 pt-4">
+        {wallpaperPalette.map(row)}
+      </div>
+    );
+  }
+
+  // الوضع الافتراضي: الـ28 لوناً جنباً إلى جنب
   return (
-    <div className="pt-4">
-      {!expanded ? (
-        <div className="grid grid-cols-7 justify-items-center gap-2">
-          {wallpaperPalette.map(renderSwatch)}
-        </div>
-      ) : (
-        <div className="space-y-5">
-          {wallpaperFamilies.map((family) => (
-            <div key={family.key} className="space-y-2">
-              {chunk(family.shades, 7).map((row, i) => (
-                <div
-                  key={i}
-                  className="grid grid-cols-7 justify-items-center gap-2"
-                >
-                  {row.map(renderSwatch)}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="grid grid-cols-7 justify-items-center gap-2 pt-4">
+      {wallpaperPalette.map((shade) => (
+        <Swatch
+          key={shade.key}
+          shade={shade}
+          label={tc(shade.key)}
+          onPick={onPick}
+        />
+      ))}
     </div>
   );
 }
