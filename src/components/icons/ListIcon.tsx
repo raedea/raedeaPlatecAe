@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 export default function ListIcon({
-  className =a "",
+  className = "",
   ...props
 }: SVGProps<SVGSVGElement>) {
   return (
