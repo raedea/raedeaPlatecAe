@@ -187,11 +187,10 @@ export function PaletteHeader({
         <button
           type="button"
           onClick={onToggleList}
-          disabled={showAll}
           aria-label={labels.listView}
           aria-pressed={listView}
           title={labels.listView}
-          className={`flex h-10 w-10 items-center justify-center rounded-full transition disabled:opacity-40 ${
+          className={`flex h-10 w-10 items-center justify-center rounded-full transition  ${
             listView
               ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
               : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
@@ -237,7 +236,7 @@ export function PaletteHeader({
   );
 }
 
-/* محتوى اللوحة حسب الوضع */
+/* محتوى اللوحة: الشكل يتبع زر الأيقونة، وعرض الكل يغيّر المجموعة فقط */
 export function PaletteContent({
   listView,
   showAll,
@@ -265,35 +264,48 @@ export function PaletteContent({
     </button>
   );
 
-  // عرض الكل: كل الألوان واحداً تحت الآخر، بترتيب العائلات
+  const swatch = (shade: PaletteShade) => (
+    <Swatch
+      key={shade.key}
+      shade={shade}
+      label={tc(shade.key)}
+      onPick={onPick}
+    />
+  );
+
+  // الألوان المعروضة: 28 فقط، أو كل العائلات عند عرض الكل
+  const colors = showAll
+    ? wallpaperFamilies.flatMap((family) => family.shades)
+    : wallpaperPalette;
+
+  // الوضع القائمة: لون واحد في كل سطر مع اسمه
+  if (listView) {
+    return <div className="flex flex-col gap-1 pt-4">{colors.map(row)}</div>;
+  }
+
+  // الوضع الشبكة: 7 ألوان في كل صف
   if (showAll) {
     return (
-      <div className="flex flex-col gap-1 pt-4">
-        {wallpaperFamilies.flatMap((family) => family.shades).map(row)}
+      <div className="space-y-5 pt-4">
+        {wallpaperFamilies.map((family) => (
+          <div key={family.key} className="space-y-2">
+            {chunk(family.shades, 7).map((rowShades, i) => (
+              <div
+                key={i}
+                className="grid grid-cols-7 justify-items-center gap-2"
+              >
+                {rowShades.map(swatch)}
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
     );
   }
 
-  // قائمة الـ28 لوناً واحداً تحت الآخر مع الاسم
-  if (listView) {
-    return (
-      <div className="flex flex-col gap-1 pt-4">
-        {wallpaperPalette.map(row)}
-      </div>
-    );
-  }
-
-  // الوضع الافتراضي: الـ28 لوناً جنباً إلى جنب
   return (
     <div className="grid grid-cols-7 justify-items-center gap-2 pt-4">
-      {wallpaperPalette.map((shade) => (
-        <Swatch
-          key={shade.key}
-          shade={shade}
-          label={tc(shade.key)}
-          onPick={onPick}
-        />
-      ))}
+      {wallpaperPalette.map(swatch)}
     </div>
   );
 }
