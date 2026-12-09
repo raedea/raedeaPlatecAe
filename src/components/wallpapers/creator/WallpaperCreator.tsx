@@ -114,7 +114,8 @@ export default function WallpaperCreator() {
   >(null);
   const [sheetVh, setSheetVh] = useState(DEFAULT_SHEET_VH);
   const [activeTarget, setActiveTarget] = useState<"primary" | "secondary">("primary");
-  const [paletteExpanded, setPaletteExpanded] = useState(false);
+  const [paletteList, setPaletteList] = useState(false);
+  const [paletteAll, setPaletteAll] = useState(false);
 
   const [wInput, setWInput] = useState("1920");
   const [hInput, setHInput] = useState("1080");
@@ -296,16 +297,24 @@ export default function WallpaperCreator() {
         onVhChange={setSheetVh}
         header={
           <PaletteHeader
-            expanded={paletteExpanded}
-            onToggle={() => setPaletteExpanded((v) => !v)}
+            listView={paletteList}
+            showAll={paletteAll}
+            onToggleList={() => setPaletteList((v) => !v)}
+            onToggleAll={() => setPaletteAll((v) => !v)}
             onClose={closeSheet}
-            labels={{ showAll: t("showAll"), back: t("back"), close: t("close") }}
+            labels={{
+              showAll: t("showAll"),
+              back: t("back"),
+              close: t("close"),
+              listView: t("listView"),
+            }}
             currentName={currentName}
           />
         }
       >
         <PaletteContent
-          expanded={paletteExpanded}
+          listView={paletteList}
+          showAll={paletteAll}
           tc={tc}
           onPick={applyPaletteColor}
         />
