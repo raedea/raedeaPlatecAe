@@ -9,7 +9,8 @@ import {
   type PaletteShade,
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
-import XIcon from "@/components/icons/XIcon";
+import BackArrow from "@/components/icons/BackArrow";
+import { CheckIcon } from "@/components/icons/base";
 import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
@@ -162,6 +163,33 @@ function Swatch({
   );
 }
 
+/* زر العدسة (+): دائرة بخلفية ألوان الطيف وعلامة الزائد داخلها فقط */
+function LensButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-black shadow-md transition hover:scale-110 dark:border-white"
+      style={{
+        background:
+          "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
+      }}
+    >
+      <span className="text-xl font-bold leading-none text-white drop-shadow">
+        +
+      </span>
+    </button>
+  );
+}
+
 /* الشريط العلوي للوحة: يُعرض داخل هيدر BottomSheet الثابت */
 export function PaletteHeader({
   listView,
@@ -182,19 +210,24 @@ export function PaletteHeader({
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      {/* البداية (يمين في العربية): أيقونة الشبكة / القائمة */}
-      <div className="justify-self-start">
+      {/* البداية (يمين في العربية): رجوع + تبديل العرض (أيقونة فقط) */}
+      <div className="flex items-center gap-1 justify-self-start">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={labels.back}
+          title={labels.back}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
+        >
+          <BackArrow />
+        </button>
         <button
           type="button"
           onClick={onToggleList}
           aria-label={labels.listView}
           aria-pressed={listView}
           title={labels.listView}
-          className={`flex h-10 w-10 items-center justify-center rounded-full transition  ${
-            listView
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
-          }`}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
         >
           {listView ? (
             <GridIcon className="size-5" />
@@ -209,7 +242,7 @@ export function PaletteHeader({
         {currentName}
       </span>
 
-      {/* النهاية: عرض الكل + الإغلاق */}
+      {/* النهاية: عرض الكل + تأكيد (علامة صح) */}
       <div className="flex items-center gap-2 justify-self-end">
         <button
           type="button"
@@ -227,27 +260,34 @@ export function PaletteHeader({
           type="button"
           onClick={onClose}
           aria-label={labels.close}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-600 transition hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          title={labels.close}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
         >
-          <XIcon />
+          <CheckIcon className="size-5" />
         </button>
       </div>
     </div>
   );
 }
 
-/* محتوى اللوحة: الشكل يتبع زر الأيقونة، وعرض الكل يغيّر المجموعة فقط */
+/* محتوى اللوحة: زر العدسة أول خانة داخل الشبكة، وعرض الكل يغيّر المجموعة فقط */
 export function PaletteContent({
   listView,
   showAll,
   tc,
   onPick,
+  onCustomColor,
 }: {
   listView: boolean;
   showAll: boolean;
   tc: (key: string) => string;
   onPick: (shade: PaletteShade) => void;
+  onCustomColor: () => void;
 }) {
+  const lensLabel = tc("wallpaper.customColor");
+
+  const lens = <LensButton label={lensLabel} onClick={onCustomColor} />;
+
   const row = (shade: PaletteShade) => (
     <button
       key={shade.key}
@@ -278,15 +318,26 @@ export function PaletteContent({
     ? wallpaperFamilies.flatMap((family) => family.shades)
     : wallpaperPalette;
 
-  // الوضع القائمة: لون واحد في كل سطر مع اسمه
+  // الوضع القائمة: العدسة في أول سطر ثم الألوان
   if (listView) {
-    return <div className="flex flex-col gap-1 pt-4">{colors.map(row)}</div>;
+    return (
+      <div className="flex flex-col gap-1 pt-4">
+        <div className="flex items-center gap-3 px-2 py-2">
+          {lens}
+          <span className="text-base">{lensLabel}</span>
+        </div>
+        {colors.map(row)}
+      </div>
+    );
   }
 
-  // الوضع الشبكة: 7 ألوان في كل صف
+  // الوضع الشبكة مع عرض الكل: العدسة في أول صف، ثم 7 ألوان في كل صف
   if (showAll) {
     return (
       <div className="space-y-5 pt-4">
+        <div className="grid grid-cols-7 justify-items-center gap-2">
+          {lens}
+        </div>
         {wallpaperFamilies.map((family) => (
           <div key={family.key} className="space-y-2">
             {chunk(family.shades, 7).map((rowShades, i) => (
@@ -303,8 +354,10 @@ export function PaletteContent({
     );
   }
 
+  // الوضع الشبكة الافتراضي: العدسة كأول خانة داخل الشبكة
   return (
     <div className="grid grid-cols-7 justify-items-center gap-2 pt-4">
+      {lens}
       {wallpaperPalette.map(swatch)}
     </div>
   );
