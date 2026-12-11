@@ -17,6 +17,7 @@ export default function BottomSheet({
   closeLabel,
   vh,
   onVhChange,
+  maxVh = MAX_SHEET_VH,
   header,
   children,
 }: {
@@ -26,6 +27,8 @@ export default function BottomSheet({
   closeLabel: string;
   vh: number;
   onVhChange: (vh: number) => void;
+  /** الحد الأعلى لارتفاع الورقة عند السحب (بوحدة dvh) */
+  maxVh?: number;
   /** إن وُجد يحل محل صف العنوان الافتراضي، ويكون جزءاً من الهيدر الثابت مع المقبض */
   header?: ReactNode;
   children: ReactNode;
@@ -51,7 +54,7 @@ export default function BottomSheet({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragging.current) return;
     const pct = ((window.innerHeight - e.clientY) / window.innerHeight) * 100;
-    onVhChange(Math.min(MAX_SHEET_VH, Math.max(MIN_SHEET_VH, pct)));
+    onVhChange(Math.min(maxVh, Math.max(MIN_SHEET_VH, pct)));
   };
 
   const onHandleUp = () => {
@@ -77,7 +80,7 @@ export default function BottomSheet({
         className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] ${
           isDragging ? "" : "transition-[height] duration-300 ease-out"
         }`}
-        style={{ height: `${vh}vh` }}
+        style={{ height: `${vh}dvh` }}
       >
         {/* الهيدر الموحد: المقبض + الشريط في كتلة واحدة لا تتمرر */}
         <div
