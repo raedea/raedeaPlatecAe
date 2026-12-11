@@ -9,11 +9,14 @@ import {
   type PaletteShade,
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
-import BackArrow from "@/components/icons/BackArrow";
 import { CheckIcon } from "@/components/icons/base";
 import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
+
+/* خلفية ألوان الطيف المستخدمة في الدوائر الخاصة بالعدسة */
+export const SPECTRUM_BG =
+  "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
 /* ---------- منتقي الألوان المخصص ---------- */
 
@@ -37,6 +40,9 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
+  const [preview, setPreview] = useState<{ x: number; y: number } | null>(
+    null,
+  );
   const ref = useRef<HTMLDivElement | null>(null);
 
   const update = (clientX: number, clientY: number) => {
@@ -47,6 +53,8 @@ function PickerSurface({
       clamp01((clientX - r.left) / r.width),
       clamp01((clientY - r.top) / r.height),
     );
+    // موقع المعاينة بإحداثيات الشاشة، فلا يتأثر بالتمرير أو الحواف
+    setPreview({ x: clientX, y: clientY });
   };
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -59,12 +67,18 @@ function PickerSurface({
     if (dragging) update(e.clientX, e.clientY);
   };
 
-  const end = () => setDragging(false);
+  const end = () => {
+    setDragging(false);
+    setPreview(null);
+  };
 
   const pointStyle = {
     left: `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`,
     top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
   };
+
+  // إذا كان المؤشر قريباً من أعلى الشاشة تظهر المعاينة تحته، وإلا فوقه
+  const showBelow = preview !== null && preview.y < 140;
 
   return (
     <div
@@ -87,13 +101,14 @@ function PickerSurface({
         className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
         style={{ ...pointStyle, backgroundColor: color }}
       />
-      {dragging && (
+      {dragging && preview && (
         <div
-          className="pointer-events-none absolute z-10 h-16 w-16 rounded-full border-4 border-white shadow-xl"
+          className="pointer-events-none fixed z-[70] h-16 w-16 rounded-full border-4 border-white shadow-xl"
           style={{
-            ...pointStyle,
+            left: preview.x,
+            top: showBelow ? preview.y + 24 : preview.y - 24,
+            transform: showBelow ? "translate(-50%, 0)" : "translate(-50%, -100%)",
             backgroundColor: color,
-            transform: "translate(-50%, calc(-100% - 3rem))",
           }}
         />
       )}
@@ -164,7 +179,7 @@ function Swatch({
 }
 
 /* زر العدسة (+): دائرة بخلفية ألوان الطيف وعلامة الزائد داخلها فقط */
-function LensButton({
+export function LensButton({
   label,
   onClick,
 }: {
@@ -178,10 +193,7 @@ function LensButton({
       aria-label={label}
       title={label}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-black shadow-md transition hover:scale-110 dark:border-white"
-      style={{
-        background:
-          "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
-      }}
+      style={{ background: SPECTRUM_BG }}
     >
       <span className="text-xl font-bold leading-none text-white drop-shadow">
         +
@@ -190,37 +202,24 @@ function LensButton({
   );
 }
 
-/* الشريط العلوي للوحة: يُعرض داخل هيدر BottomSheet الثابت */
+/* الهيدر: تبديل العرض يمين، اسم اللون في المنتصف، علامة الصح يسار */
 export function PaletteHeader({
   listView,
-  showAll,
   onToggleList,
-  onToggleAll,
   onClose,
   labels,
   currentName,
 }: {
   listView: boolean;
-  showAll: boolean;
   onToggleList: () => void;
-  onToggleAll: () => void;
   onClose: () => void;
-  labels: { showAll: string; back: string; close: string; listView: string };
+  labels: { listView: string; close: string };
   currentName: string;
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      {/* البداية (يمين في العربية): رجوع + تبديل العرض (أيقونة فقط) */}
-      <div className="flex items-center gap-1 justify-self-start">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={labels.back}
-          title={labels.back}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-        >
-          <BackArrow />
-        </button>
+      {/* البداية (يمين في العربية): أيقونة الشبكة / القائمة فقط */}
+      <div className="justify-self-start">
         <button
           type="button"
           onClick={onToggleList}
@@ -242,20 +241,8 @@ export function PaletteHeader({
         {currentName}
       </span>
 
-      {/* النهاية: عرض الكل + تأكيد (علامة صح) */}
-      <div className="flex items-center gap-2 justify-self-end">
-        <button
-          type="button"
-          onClick={onToggleAll}
-          aria-pressed={showAll}
-          className={`h-10 whitespace-nowrap rounded-full px-4 text-sm transition ${
-            showAll
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-              : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
-          }`}
-        >
-          {showAll ? labels.back : labels.showAll}
-        </button>
+      {/* النهاية (يسار في العربية): علامة الصح للإغلاق */}
+      <div className="justify-self-end">
         <button
           type="button"
           onClick={onClose}
@@ -270,24 +257,74 @@ export function PaletteHeader({
   );
 }
 
-/* محتوى اللوحة: زر العدسة أول خانة داخل الشبكة، وعرض الكل يغيّر المجموعة فقط */
+/* صف الأدوات تحت الهيدر: العدسة + القلم + اللون الحالي، وعرض الكل في الطرف الآخر */
+export function PaletteToolbar({
+  color,
+  showAll,
+  onToggleAll,
+  onCustomColor,
+  onPickScreen,
+  canUseEyeDropper,
+  labels,
+}: {
+  color: string;
+  showAll: boolean;
+  onToggleAll: () => void;
+  onCustomColor: () => void;
+  onPickScreen: () => void;
+  canUseEyeDropper: boolean;
+  labels: { customColor: string; eyeDropper: string; showAll: string };
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 pt-4">
+      <div className="flex items-center gap-3">
+        <LensButton label={labels.customColor} onClick={onCustomColor} />
+        {canUseEyeDropper && (
+          <button
+            type="button"
+            onClick={onPickScreen}
+            aria-label={labels.eyeDropper}
+            title={labels.eyeDropper}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+          >
+            ✎
+          </button>
+        )}
+        <span
+          aria-hidden="true"
+          className="h-10 w-10 shrink-0 rounded-full border border-black/10"
+          style={{ background: color }}
+        />
+      </div>
+
+      <button
+        type="button"
+        onClick={onToggleAll}
+        aria-pressed={showAll}
+        className={`h-10 whitespace-nowrap rounded-full px-4 text-sm transition ${
+          showAll
+            ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
+        }`}
+      >
+        {labels.showAll}
+      </button>
+    </div>
+  );
+}
+
+/* محتوى اللوحة: الألوان فقط، 28 لوناً أو كل العائلات عند عرض الكل */
 export function PaletteContent({
   listView,
   showAll,
   tc,
   onPick,
-  onCustomColor,
 }: {
   listView: boolean;
   showAll: boolean;
   tc: (key: string) => string;
   onPick: (shade: PaletteShade) => void;
-  onCustomColor: () => void;
 }) {
-  const lensLabel = tc("wallpaper.customColor");
-
-  const lens = <LensButton label={lensLabel} onClick={onCustomColor} />;
-
   const row = (shade: PaletteShade) => (
     <button
       key={shade.key}
@@ -313,31 +350,18 @@ export function PaletteContent({
     />
   );
 
-  // الألوان المعروضة: 28 فقط، أو كل العائلات عند عرض الكل
-  const colors = showAll
-    ? wallpaperFamilies.flatMap((family) => family.shades)
-    : wallpaperPalette;
-
-  // الوضع القائمة: العدسة في أول سطر ثم الألوان
+  // الوضع القائمة: لون واحد في كل سطر مع اسمه
   if (listView) {
-    return (
-      <div className="flex flex-col gap-1 pt-4">
-        <div className="flex items-center gap-3 px-2 py-2">
-          {lens}
-          <span className="text-base">{lensLabel}</span>
-        </div>
-        {colors.map(row)}
-      </div>
-    );
+    const colors = showAll
+      ? wallpaperFamilies.flatMap((family) => family.shades)
+      : wallpaperPalette;
+    return <div className="flex flex-col gap-1 pt-4">{colors.map(row)}</div>;
   }
 
-  // الوضع الشبكة مع عرض الكل: العدسة في أول صف، ثم 7 ألوان في كل صف
+  // الوضع الشبكة مع عرض الكل: كل العائلات، 7 ألوان في كل صف
   if (showAll) {
     return (
       <div className="space-y-5 pt-4">
-        <div className="grid grid-cols-7 justify-items-center gap-2">
-          {lens}
-        </div>
         {wallpaperFamilies.map((family) => (
           <div key={family.key} className="space-y-2">
             {chunk(family.shades, 7).map((rowShades, i) => (
@@ -354,10 +378,9 @@ export function PaletteContent({
     );
   }
 
-  // الوضع الشبكة الافتراضي: العدسة كأول خانة داخل الشبكة
+  // الوضع الشبكة الافتراضي: الـ 28 لوناً
   return (
     <div className="grid grid-cols-7 justify-items-center gap-2 pt-4">
-      {lens}
       {wallpaperPalette.map(swatch)}
     </div>
   );
