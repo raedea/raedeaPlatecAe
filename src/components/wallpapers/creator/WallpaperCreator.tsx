@@ -31,6 +31,10 @@ import {
   SPECTRUM_BG,
 } from "./ColorPicker";
 
+/* ارتفاع لوحة الألوان: يبدأ 45dvh ويمكن رفعه حتى 85dvh */
+const PALETTE_VH = 45;
+const PALETTE_MAX_VH = 85;
+
 /* ---------- أزرار صغيرة ---------- */
 
 function Chip({
@@ -133,6 +137,12 @@ export default function WallpaperCreator() {
   const closeSheet = () => {
     setActiveSheet(null);
     setSheetVh(DEFAULT_SHEET_VH);
+  };
+
+  const openPalette = () => {
+    setActiveTarget("primary");
+    setSheetVh(PALETTE_VH);
+    setActiveSheet("palette");
   };
 
   const currentHsv = activeTarget === "primary" ? hsv : secondHsv;
@@ -268,10 +278,7 @@ export default function WallpaperCreator() {
           <ColorCircleButton
             label={t("palette")}
             color={SPECTRUM_BG}
-            onClick={() => {
-              setActiveTarget("primary");
-              setActiveSheet("palette");
-            }}
+            onClick={openPalette}
           />
           <Chip active={false} onClick={() => setActiveSheet("style")}>
             {t("style")}: {t(style)}
@@ -282,14 +289,15 @@ export default function WallpaperCreator() {
         </div>
       </div>
 
-      {/* اللوحة بملء الشاشة: المقبض لا يغيّر الارتفاع */}
+      {/* لوحة الألوان: تبدأ 45dvh وتُسحب حتى 85dvh */}
       <BottomSheet
         open={activeSheet === "palette"}
         onClose={closeSheet}
         title={t("palette")}
         closeLabel={t("close")}
-        vh={100}
-        onVhChange={() => {}}
+        vh={sheetVh}
+        onVhChange={setSheetVh}
+        maxVh={PALETTE_MAX_VH}
         header={
           <PaletteHeader
             listView={paletteList}
