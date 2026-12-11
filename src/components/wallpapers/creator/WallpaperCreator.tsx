@@ -23,7 +23,13 @@ import {
   isValidDim,
   parseDim,
 } from "./utils";
-import { ColorPicker, PaletteContent, PaletteHeader } from "./ColorPicker";
+import {
+  ColorPicker,
+  PaletteContent,
+  PaletteHeader,
+  PaletteToolbar,
+  SPECTRUM_BG,
+} from "./ColorPicker";
 
 /* ---------- أزرار صغيرة ---------- */
 
@@ -261,15 +267,12 @@ export default function WallpaperCreator() {
         <div className="pointer-events-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 border-t-2 border-black bg-white px-4 py-3 dark:border-neutral-700 dark:bg-[#1e1e1e]">
           <ColorCircleButton
             label={t("palette")}
-            color={primary}
+            color={SPECTRUM_BG}
             onClick={() => {
               setActiveTarget("primary");
               setActiveSheet("palette");
             }}
           />
-          <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
-            {primary.toUpperCase()}
-          </span>
           <Chip active={false} onClick={() => setActiveSheet("style")}>
             {t("style")}: {t(style)}
           </Chip>
@@ -279,39 +282,48 @@ export default function WallpaperCreator() {
         </div>
       </div>
 
+      {/* اللوحة بملء الشاشة: المقبض لا يغيّر الارتفاع */}
       <BottomSheet
         open={activeSheet === "palette"}
         onClose={closeSheet}
         title={t("palette")}
         closeLabel={t("close")}
-        vh={sheetVh}
-        onVhChange={setSheetVh}
+        vh={100}
+        onVhChange={() => {}}
         header={
           <PaletteHeader
             listView={paletteList}
-            showAll={paletteAll}
             onToggleList={() => setPaletteList((v) => !v)}
-            onToggleAll={() => setPaletteAll((v) => !v)}
             onClose={closeSheet}
             labels={{
-              showAll: t("showAll"),
-              back: t("back"),
-              close: t("close"),
               listView: t("listView"),
+              close: t("close"),
             }}
             currentName={currentName}
           />
         }
       >
+        <PaletteToolbar
+          color={activeHex}
+          showAll={paletteAll}
+          onToggleAll={() => setPaletteAll((v) => !v)}
+          onCustomColor={() => {
+            setActiveTarget("primary");
+            setActiveSheet("custom");
+          }}
+          onPickScreen={pickFromScreen}
+          canUseEyeDropper={canUseEyeDropper}
+          labels={{
+            customColor: t("customColor"),
+            eyeDropper: t("eyeDropper"),
+            showAll: t("showAll"),
+          }}
+        />
         <PaletteContent
           listView={paletteList}
           showAll={paletteAll}
           tc={tc}
           onPick={applyPaletteColor}
-          onCustomColor={() => {
-            setActiveTarget("primary");
-            setActiveSheet("custom");
-          }}
         />
       </BottomSheet>
 
