@@ -10,6 +10,7 @@ import {
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
 import { CheckIcon } from "@/components/icons/base";
+import BackArrow from "@/components/icons/BackArrow";
 import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
@@ -202,7 +203,7 @@ export function LensButton({
   );
 }
 
-/* الهيدر: تبديل العرض يمين، اسم اللون في المنتصف، علامة الصح يسار */
+/* هيدر الصفحة الرئيسية للوحة: تبديل العرض يمين، اسم اللون في المنتصف، علامة الصح يسار */
 export function PaletteHeader({
   listView,
   onToggleList,
@@ -257,19 +258,65 @@ export function PaletteHeader({
   );
 }
 
-/* صف الأدوات: العدسة + القلم + اللون الحالي (من البداية)، وعرض الكل في الطرف الآخر */
+/* هيدر صفحة "عرض الكل": سهم الرجوع يمين، اسم اللون في المنتصف، علامة الصح يسار */
+export function PaletteAllHeader({
+  onBack,
+  onClose,
+  labels,
+  currentName,
+}: {
+  onBack: () => void;
+  onClose: () => void;
+  labels: { back: string; close: string };
+  currentName: string;
+}) {
+  return (
+    <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
+      {/* البداية (يمين في العربية): سهم الرجوع إلى اللوحة الرئيسية */}
+      <div className="justify-self-start">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label={labels.back}
+          title={labels.back}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
+        >
+          <BackArrow className="size-5" />
+        </button>
+      </div>
+
+      {/* المنتصف: اسم اللون الحالي */}
+      <span className="max-w-[10rem] truncate text-center text-base font-semibold">
+        {currentName}
+      </span>
+
+      {/* النهاية (يسار في العربية): علامة الصح للإغلاق */}
+      <div className="justify-self-end">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={labels.close}
+          title={labels.close}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
+        >
+          <CheckIcon className="size-5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* صف الأدوات في الصفحة الرئيسية: العدسة + القلم + اللون الحالي، وزر عرض الكل في الطرف الآخر */
 export function PaletteToolbar({
   color,
-  showAll,
-  onToggleAll,
+  onShowAll,
   onCustomColor,
   onPickScreen,
   canUseEyeDropper,
   labels,
 }: {
   color: string;
-  showAll: boolean;
-  onToggleAll: () => void;
+  onShowAll: () => void;
   onCustomColor: () => void;
   onPickScreen: () => void;
   canUseEyeDropper: boolean;
@@ -299,13 +346,8 @@ export function PaletteToolbar({
 
       <button
         type="button"
-        onClick={onToggleAll}
-        aria-pressed={showAll}
-        className={`h-10 whitespace-nowrap rounded-full px-4 text-sm transition ${
-          showAll
-            ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-            : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
-        }`}
+        onClick={onShowAll}
+        className="h-10 whitespace-nowrap rounded-full bg-neutral-100 px-4 text-sm text-neutral-700 transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
       >
         {labels.showAll}
       </button>
@@ -313,15 +355,13 @@ export function PaletteToolbar({
   );
 }
 
-/* محتوى اللوحة: الألوان فقط، تبدأ من نفس حافة صف الأدوات */
+/* محتوى الصفحة الرئيسية: الـ 28 لوناً، أو قائمة بأسماء الألوان عند تفعيل أيقونة القائمة */
 export function PaletteContent({
   listView,
-  showAll,
   tc,
   onPick,
 }: {
   listView: boolean;
-  showAll: boolean;
   tc: (key: string) => string;
   onPick: (shade: PaletteShade) => void;
 }) {
@@ -352,36 +392,48 @@ export function PaletteContent({
 
   // الوضع القائمة: لون واحد في كل سطر مع اسمه
   if (listView) {
-    const colors = showAll
-      ? wallpaperFamilies.flatMap((family) => family.shades)
-      : wallpaperPalette;
-    return <div className="flex flex-col gap-1">{colors.map(row)}</div>;
-  }
-
-  // الوضع الشبكة مع عرض الكل: كل العائلات، 7 ألوان في كل صف
-  if (showAll) {
-    return (
-      <div className="space-y-5">
-        {wallpaperFamilies.map((family) => (
-          <div key={family.key} className="space-y-2">
-            {chunk(family.shades, 7).map((rowShades, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-7 justify-items-start gap-2"
-              >
-                {rowShades.map(swatch)}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    );
+    return <div className="flex flex-col gap-1">{wallpaperPalette.map(row)}</div>;
   }
 
   // الوضع الشبكة الافتراضي: الـ 28 لوناً تبدأ من نفس حافة الأدوات
   return (
     <div className="grid grid-cols-7 justify-items-start gap-2">
       {wallpaperPalette.map(swatch)}
+    </div>
+  );
+}
+
+/* صفحة "عرض الكل": الألوان فقط، مرتبة حسب العائلات، 7 ألوان في كل صف */
+export function PaletteAllContent({
+  tc,
+  onPick,
+}: {
+  tc: (key: string) => string;
+  onPick: (shade: PaletteShade) => void;
+}) {
+  const swatch = (shade: PaletteShade) => (
+    <Swatch
+      key={shade.key}
+      shade={shade}
+      label={tc(shade.key)}
+      onPick={onPick}
+    />
+  );
+
+  return (
+    <div className="space-y-5 pt-4">
+      {wallpaperFamilies.map((family) => (
+        <div key={family.key} className="space-y-2">
+          {chunk(family.shades, 7).map((rowShades, i) => (
+            <div
+              key={i}
+              className="grid grid-cols-7 justify-items-start gap-2"
+            >
+              {rowShades.map(swatch)}
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
