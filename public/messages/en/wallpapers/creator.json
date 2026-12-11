@@ -25,6 +25,6 @@
     "close": "Close",
     "showAll": "Show all",
     "back": "Back",
-    "listView": "List view"
+    "listView": "Toggle view"
   }
 }
