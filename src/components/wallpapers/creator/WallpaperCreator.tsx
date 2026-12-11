@@ -25,6 +25,8 @@ import {
 } from "./utils";
 import {
   ColorPicker,
+  PaletteAllContent,
+  PaletteAllHeader,
   PaletteContent,
   PaletteHeader,
   PaletteToolbar,
@@ -137,10 +139,12 @@ export default function WallpaperCreator() {
   const closeSheet = () => {
     setActiveSheet(null);
     setSheetVh(DEFAULT_SHEET_VH);
+    setPaletteAll(false);
   };
 
   const openPalette = () => {
     setActiveTarget("primary");
+    setPaletteAll(false);
     setSheetVh(PALETTE_VH);
     setActiveSheet("palette");
   };
@@ -289,7 +293,7 @@ export default function WallpaperCreator() {
         </div>
       </div>
 
-      {/* لوحة الألوان: تبدأ 45dvh وتُسحب حتى 85dvh */}
+      {/* لوحة الألوان: الصفحة الرئيسية، أو صفحة "عرض الكل" */}
       <BottomSheet
         open={activeSheet === "palette"}
         onClose={closeSheet}
@@ -299,40 +303,56 @@ export default function WallpaperCreator() {
         onVhChange={setSheetVh}
         maxVh={PALETTE_MAX_VH}
         header={
-          <PaletteHeader
-            listView={paletteList}
-            onToggleList={() => setPaletteList((v) => !v)}
-            onClose={closeSheet}
-            labels={{
-              listView: t("listView"),
-              close: t("close"),
-            }}
-            currentName={currentName}
-          />
+          paletteAll ? (
+            <PaletteAllHeader
+              onBack={() => setPaletteAll(false)}
+              onClose={closeSheet}
+              labels={{
+                back: t("palette"),
+                close: t("close"),
+              }}
+              currentName={currentName}
+            />
+          ) : (
+            <PaletteHeader
+              listView={paletteList}
+              onToggleList={() => setPaletteList((v) => !v)}
+              onClose={closeSheet}
+              labels={{
+                listView: t("listView"),
+                close: t("close"),
+              }}
+              currentName={currentName}
+            />
+          )
         }
       >
-        <PaletteToolbar
-          color={activeHex}
-          showAll={paletteAll}
-          onToggleAll={() => setPaletteAll((v) => !v)}
-          onCustomColor={() => {
-            setActiveTarget("primary");
-            setActiveSheet("custom");
-          }}
-          onPickScreen={pickFromScreen}
-          canUseEyeDropper={canUseEyeDropper}
-          labels={{
-            customColor: t("customColor"),
-            eyeDropper: t("eyeDropper"),
-            showAll: t("showAll"),
-          }}
-        />
-        <PaletteContent
-          listView={paletteList}
-          showAll={paletteAll}
-          tc={tc}
-          onPick={applyPaletteColor}
-        />
+        {paletteAll ? (
+          <PaletteAllContent tc={tc} onPick={applyPaletteColor} />
+        ) : (
+          <>
+            <PaletteToolbar
+              color={activeHex}
+              onShowAll={() => setPaletteAll(true)}
+              onCustomColor={() => {
+                setActiveTarget("primary");
+                setActiveSheet("custom");
+              }}
+              onPickScreen={pickFromScreen}
+              canUseEyeDropper={canUseEyeDropper}
+              labels={{
+                customColor: t("customColor"),
+                eyeDropper: t("eyeDropper"),
+                showAll: t("showAll"),
+              }}
+            />
+            <PaletteContent
+              listView={paletteList}
+              tc={tc}
+              onPick={applyPaletteColor}
+            />
+          </>
+        )}
       </BottomSheet>
 
       <BottomSheet
