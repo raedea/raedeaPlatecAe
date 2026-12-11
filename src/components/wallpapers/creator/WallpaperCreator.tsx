@@ -267,15 +267,6 @@ export default function WallpaperCreator() {
               setActiveSheet("palette");
             }}
           />
-          <ColorCircleButton
-            label={t("customColor")}
-            color="conic-gradient(red, yellow, lime, cyan, blue, magenta, red)"
-            showPlus
-            onClick={() => {
-              setActiveTarget("primary");
-              setActiveSheet("custom");
-            }}
-          />
           <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
             {primary.toUpperCase()}
           </span>
@@ -317,6 +308,10 @@ export default function WallpaperCreator() {
           showAll={paletteAll}
           tc={tc}
           onPick={applyPaletteColor}
+          onCustomColor={() => {
+            setActiveTarget("primary");
+            setActiveSheet("custom");
+          }}
         />
       </BottomSheet>
 
