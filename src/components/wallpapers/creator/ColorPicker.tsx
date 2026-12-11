@@ -257,7 +257,7 @@ export function PaletteHeader({
   );
 }
 
-/* صف الأدوات تحت الهيدر: العدسة + القلم + اللون الحالي، وعرض الكل في الطرف الآخر */
+/* صف الأدوات: العدسة + القلم + اللون الحالي (من البداية)، وعرض الكل في الطرف الآخر */
 export function PaletteToolbar({
   color,
   showAll,
@@ -276,7 +276,7 @@ export function PaletteToolbar({
   labels: { customColor: string; eyeDropper: string; showAll: string };
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 pt-4">
+    <div className="flex items-center justify-between gap-3 pb-5 pt-4">
       <div className="flex items-center gap-3">
         <LensButton label={labels.customColor} onClick={onCustomColor} />
         {canUseEyeDropper && (
@@ -313,7 +313,7 @@ export function PaletteToolbar({
   );
 }
 
-/* محتوى اللوحة: الألوان فقط، 28 لوناً أو كل العائلات عند عرض الكل */
+/* محتوى اللوحة: الألوان فقط، تبدأ من نفس حافة صف الأدوات */
 export function PaletteContent({
   listView,
   showAll,
@@ -355,19 +355,19 @@ export function PaletteContent({
     const colors = showAll
       ? wallpaperFamilies.flatMap((family) => family.shades)
       : wallpaperPalette;
-    return <div className="flex flex-col gap-1 pt-4">{colors.map(row)}</div>;
+    return <div className="flex flex-col gap-1">{colors.map(row)}</div>;
   }
 
   // الوضع الشبكة مع عرض الكل: كل العائلات، 7 ألوان في كل صف
   if (showAll) {
     return (
-      <div className="space-y-5 pt-4">
+      <div className="space-y-5">
         {wallpaperFamilies.map((family) => (
           <div key={family.key} className="space-y-2">
             {chunk(family.shades, 7).map((rowShades, i) => (
               <div
                 key={i}
-                className="grid grid-cols-7 justify-items-center gap-2"
+                className="grid grid-cols-7 justify-items-start gap-2"
               >
                 {rowShades.map(swatch)}
               </div>
@@ -378,9 +378,9 @@ export function PaletteContent({
     );
   }
 
-  // الوضع الشبكة الافتراضي: الـ 28 لوناً
+  // الوضع الشبكة الافتراضي: الـ 28 لوناً تبدأ من نفس حافة الأدوات
   return (
-    <div className="grid grid-cols-7 justify-items-center gap-2 pt-4">
+    <div className="grid grid-cols-7 justify-items-start gap-2">
       {wallpaperPalette.map(swatch)}
     </div>
   );
