@@ -33,9 +33,10 @@ import {
   SPECTRUM_BG,
 } from "./ColorPicker";
 
-/* ارتفاع لوحة الألوان: يبدأ 45dvh ويمكن رفعه حتى 85dvh */
-const PALETTE_VH = 45;
-const PALETTE_MAX_VH = 85;
+/* ارتفاعات اللوحات */
+const PALETTE_VH = 54;
+const PALETTE_MAX_VH = 90;
+const CUSTOM_VH = 50;
 
 /* ---------- أزرار صغيرة ---------- */
 
@@ -147,6 +148,12 @@ export default function WallpaperCreator() {
     setPaletteAll(false);
     setSheetVh(PALETTE_VH);
     setActiveSheet("palette");
+  };
+
+  const openCustom = (target: "primary" | "secondary") => {
+    setActiveTarget(target);
+    setSheetVh(CUSTOM_VH);
+    setActiveSheet("custom");
   };
 
   const currentHsv = activeTarget === "primary" ? hsv : secondHsv;
@@ -334,10 +341,7 @@ export default function WallpaperCreator() {
             <PaletteToolbar
               color={activeHex}
               onShowAll={() => setPaletteAll(true)}
-              onCustomColor={() => {
-                setActiveTarget("primary");
-                setActiveSheet("custom");
-              }}
+              onCustomColor={() => openCustom("primary")}
               onPickScreen={pickFromScreen}
               canUseEyeDropper={canUseEyeDropper}
               labels={{
@@ -436,10 +440,7 @@ export default function WallpaperCreator() {
               <ColorCircleButton
                 label={t("secondaryColor")}
                 color={secondary}
-                onClick={() => {
-                  setActiveTarget("secondary");
-                  setActiveSheet("custom");
-                }}
+                onClick={() => openCustom("secondary")}
               />
               <span className="font-mono text-xs">{secondary.toUpperCase()}</span>
             </div>
