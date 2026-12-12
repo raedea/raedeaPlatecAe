@@ -16,16 +16,12 @@ import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
 
-/* خلفية ألوان الطيف المستخدمة في الدوائر الخاصة بالعدسة */
 export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
-/* قياسات الفقاعة بالبكسل (16px = 1rem) */
-const BUBBLE_SIZE = 48; // h-12 w-12 (3rem)
-const BUBBLE_GAP = 80; // 5rem فوق نقطة السحب
+const BUBBLE_SIZE = 48;
+const BUBBLE_GAP = 80;
 const SCREEN_PADDING = 8;
-
-/* ---------- فقاعة المعاينة (عبر Portal فوق كل شيء) ---------- */
 
 function PreviewBubble({
   x,
@@ -43,7 +39,6 @@ function PreviewBubble({
   const maxX = window.innerWidth - half - SCREEN_PADDING;
   const minY = half + SCREEN_PADDING;
 
-  // مركز الفقاعة يبقى ثابتاً على بُعد 5rem فوق نقطة السحب ولا يخرج من الشاشة
   const centerX = Math.min(maxX, Math.max(minX, x));
   const centerY = Math.max(minY, y - BUBBLE_GAP);
 
@@ -61,8 +56,6 @@ function PreviewBubble({
     document.body,
   );
 }
-
-/* ---------- منتقي الألوان المخصص ---------- */
 
 type PickerSurfaceProps = {
   x: number;
@@ -84,7 +77,6 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
-  // إحداثيات نقطة السحب الفعلية على الشاشة لتثبيت الفقاعة فوقها بـ 5rem
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -126,11 +118,9 @@ function PickerSurface({
     setAnchor(null);
   };
 
-  // دقة حساب اللون من 0% إلى 100% مع إبقاء الدائرة داخل الحدود دون خروج نصفها للخارج
-  const halfRadiusRem = dragging ? 0.75 : 0.5; // 12px عند السحب (h-6)، 8px في الوضع العادي (h-4)
   const pointStyle = {
-    left: `clamp(${halfRadiusRem}rem, ${x * 100}%, calc(100% - ${halfRadiusRem}rem))`,
-    top: `clamp(${halfRadiusRem}rem, ${y * 100}%, calc(100% - ${halfRadiusRem}rem))`,
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
   };
 
   const activeAnchor =
@@ -217,8 +207,6 @@ export function ColorPicker({
   );
 }
 
-/* ---------- لوحة الألوان الجاهزة ---------- */
-
 function Swatch({
   shade,
   label,
@@ -240,7 +228,6 @@ function Swatch({
   );
 }
 
-/* زر العدسة (+): دائرة بخلفية ألوان الطيف وعلامة الزائد داخلها فقط */
 export function LensButton({
   label,
   onClick,
@@ -264,7 +251,6 @@ export function LensButton({
   );
 }
 
-/* هيدر الصفحة الرئيسية للوحة: تبديل العرض، اسم اللون في المنتصف، علامة الصح */
 export function PaletteHeader({
   listView,
   onToggleList,
@@ -297,7 +283,6 @@ export function PaletteHeader({
         </button>
       </div>
 
-      {/* المنتصف: اسم اللون الحالي */}
       <span className="max-w-[10rem] truncate text-center text-base font-semibold">
         {currentName}
       </span>
@@ -317,7 +302,6 @@ export function PaletteHeader({
   );
 }
 
-/* هيدر صفحة "عرض الكل": سهم الرجوع، اسم اللون في المنتصف، علامة الصح */
 export function PaletteAllHeader({
   onBack,
   onClose,
@@ -343,7 +327,6 @@ export function PaletteAllHeader({
         </button>
       </div>
 
-      {/* المنتصف: اسم اللون الحالي */}
       <span className="max-w-[10rem] truncate text-center text-base font-semibold">
         {currentName}
       </span>
@@ -363,7 +346,6 @@ export function PaletteAllHeader({
   );
 }
 
-/* صف الأدوات في الصفحة الرئيسية: العدسة + القلم + اللون الحالي، وزر عرض الكل في الطرف الآخر */
 export function PaletteToolbar({
   color,
   onShowAll,
@@ -412,7 +394,6 @@ export function PaletteToolbar({
   );
 }
 
-/* محتوى الصفحة الرئيسية: الـ 28 لوناً، أو قائمة بأسماء الألوان عند تفعيل أيقونة القائمة */
 export function PaletteContent({
   listView,
   tc,
@@ -447,12 +428,10 @@ export function PaletteContent({
     />
   );
 
-  // الوضع القائمة: لون واحد في كل سطر مع اسمه
   if (listView) {
     return <div className="flex flex-col gap-1">{wallpaperPalette.map(row)}</div>;
   }
 
-  // الوضع الشبكة الافتراضي: الـ 28 لوناً تبدأ من نفس حافة الأدوات
   return (
     <div className="grid grid-cols-7 justify-items-start gap-2">
       {wallpaperPalette.map(swatch)}
@@ -460,7 +439,6 @@ export function PaletteContent({
   );
 }
 
-/* صفحة "عرض الكل": الألوان فقط، مرتبة حسب العائلات، 7 ألوان في كل صف */
 export function PaletteAllContent({
   tc,
   onPick,
