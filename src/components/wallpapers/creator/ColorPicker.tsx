@@ -22,7 +22,7 @@ export const SPECTRUM_BG =
 
 /* قياسات الفقاعة بالبكسل (16px = 1rem) */
 const BUBBLE_SIZE = 64; // h-16 w-16
-const BUBBLE_GAP = 96; // 6rem فوق الإصبع
+const BUBBLE_GAP = 96; // 6rem فوق نقطة السحب
 const SCREEN_PADDING = 8;
 
 /* ---------- فقاعة المعاينة (عبر Portal فوق كل شيء) ---------- */
@@ -43,7 +43,7 @@ function PreviewBubble({
   const maxX = window.innerWidth - half - SCREEN_PADDING;
   const minY = half + SCREEN_PADDING;
 
-  // مركز الفقاعة يبقى 6rem فوق الإصبع، ولا يخرج من أعلى الشاشة
+  // مركز الفقاعة يبقى ثابتاً على بُعد 6rem فوق نقطة السحب ولا يخرج من الشاشة
   const centerX = Math.min(maxX, Math.max(minX, x));
   const centerY = Math.max(minY, y - BUBBLE_GAP);
 
@@ -84,21 +84,31 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
-  // إحداثيات الإصبع على الشاشة، تُستخدم لوضع الفقاعة
-  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(
-    null,
-  );
+  // إحداثيات نقطة السحب الفعلية على الشاشة لتثبيت الفقاعة فوقها بـ 6rem
+  const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
+
+  const syncAnchorFromRect = (nx: number, ny: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setAnchor({
+      x: r.left + nx * r.width,
+      y: r.top + ny * r.height,
+    });
+  };
 
   const update = (clientX: number, clientY: number) => {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    onChange(
-      clamp01((clientX - r.left) / r.width),
-      clamp01((clientY - r.top) / r.height),
-    );
-    setPointer({ x: clientX, y: clientY });
+    const nx = clamp01((clientX - r.left) / r.width);
+    const ny = clamp01((clientY - r.top) / r.height);
+    onChange(nx, ny);
+    setAnchor({
+      x: r.left + nx * r.width,
+      y: r.top + ny * r.height,
+    });
   };
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -113,14 +123,23 @@ function PickerSurface({
 
   const end = () => {
     setDragging(false);
-    setPointer(null);
+    setAnchor(null);
   };
 
-  // الدائرة تبقى داخل حدود مساحة اللون وتمشي مع الحافة
+  // الدائرة تبقى داخل حدود مساحة اللون وتمشي مع الحافة (من الملف المرفق)
   const pointStyle = {
     left: `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`,
     top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
   };
+
+  const activeAnchor =
+    anchor ??
+    (() => {
+      const el = ref.current;
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.left + x * r.width, y: r.top + y * r.height };
+    })();
 
   return (
     <div
@@ -138,14 +157,19 @@ function PickerSurface({
       onPointerUp={end}
       onPointerCancel={end}
       onLostPointerCapture={end}
+      onFocus={() => syncAnchorFromRect(x, y)}
     >
       <div
         className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
         style={{ ...pointStyle, backgroundColor: color }}
       />
 
-      {dragging && pointer && (
-        <PreviewBubble x={pointer.x} y={pointer.y} color={color} />
+      {dragging && activeAnchor && (
+        <PreviewBubble
+          x={activeAnchor.x}
+          y={activeAnchor.y}
+          color={color}
+        />
       )}
     </div>
   );
