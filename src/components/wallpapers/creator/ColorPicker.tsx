@@ -41,6 +41,10 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
+  // إحداثيات الإصبع على الشاشة، تُستخدم لوضع الفقاعة فوقه
+  const [pointer, setPointer] = useState<{ x: number; y: number } | null>(
+    null,
+  );
   const ref = useRef<HTMLDivElement | null>(null);
 
   const update = (clientX: number, clientY: number) => {
@@ -51,6 +55,7 @@ function PickerSurface({
       clamp01((clientX - r.left) / r.width),
       clamp01((clientY - r.top) / r.height),
     );
+    setPointer({ x: clientX, y: clientY });
   };
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -63,7 +68,10 @@ function PickerSurface({
     if (dragging) update(e.clientX, e.clientY);
   };
 
-  const end = () => setDragging(false);
+  const end = () => {
+    setDragging(false);
+    setPointer(null);
+  };
 
   const pointLeft = `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`;
   const pointTop = `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`;
@@ -91,14 +99,14 @@ function PickerSurface({
         style={{ left: pointLeft, top: pointTop, backgroundColor: color }}
       />
 
-      {/* فقاعة المعاينة: حجم ثابت وتبقى على بُعد 6rem فوق المؤشر فقط */}
-      {dragging && (
+      {/* فقاعة المعاينة: fixed لتظهر فوق الهيدر والمحتوى، وتبقى 6rem فوق الإصبع
+          ولا تتجاوز أعلى الشاشة */}
+      {dragging && pointer && (
         <div
-          className="pointer-events-none absolute z-10 h-16 w-16 rounded-full border-4 border-white shadow-xl"
+          className="pointer-events-none fixed z-[70] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white shadow-xl"
           style={{
-            left: pointLeft,
-            top: `calc(${pointTop} - 6rem)`,
-            transform: "translate(-50%, -50%)",
+            left: pointer.x,
+            top: `max(2rem, calc(${pointer.y}px - 6rem))`,
             backgroundColor: color,
           }}
         />
@@ -126,7 +134,7 @@ export function ColorPicker({
     <div className="space-y-4">
       <PickerSurface
         label={labels.area}
-        className="h-48 w-full rounded-2xl"
+        className="h-24 w-full rounded-2xl"
         x={sat}
         y={1 - val}
         color={current}
