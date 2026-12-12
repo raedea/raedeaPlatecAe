@@ -126,10 +126,11 @@ function PickerSurface({
     setAnchor(null);
   };
 
-  // دقة السحب عند الأطراف والزوايا (0% إلى 100%) مثل المنصات الأخرى
+  // دقة حساب اللون من 0% إلى 100% مع إبقاء الدائرة داخل الحدود دون خروج نصفها للخارج
+  const halfRadiusRem = dragging ? 0.75 : 0.5; // 12px عند السحب (h-6)، 8px في الوضع العادي (h-4)
   const pointStyle = {
-    left: `${x * 100}%`,
-    top: `${y * 100}%`,
+    left: `clamp(${halfRadiusRem}rem, ${x * 100}%, calc(100% - ${halfRadiusRem}rem))`,
+    top: `clamp(${halfRadiusRem}rem, ${y * 100}%, calc(100% - ${halfRadiusRem}rem))`,
   };
 
   const activeAnchor =
@@ -205,7 +206,7 @@ export function ColorPicker({
       />
       <PickerSurface
         label={labels.hue}
-        className="h-5 w-full rounded-full"
+        className="h-[10px] w-full rounded-full"
         x={hue / 360}
         y={0.5}
         color={hsvToHex(hue, 1, 1)}
