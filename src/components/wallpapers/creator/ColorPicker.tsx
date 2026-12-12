@@ -19,10 +19,6 @@ import { chunk, clamp01 } from "./utils";
 export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
-/* حجم فقاعة المعاينة أثناء السحب: 6rem ثابتة، والمسافة بينها وبين الإصبع 1.5rem */
-const BUBBLE_SIZE_PX = 96;
-const BUBBLE_GAP_PX = 24;
-
 /* ---------- منتقي الألوان المخصص ---------- */
 
 type PickerSurfaceProps = {
@@ -45,9 +41,6 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
-  const [preview, setPreview] = useState<{ x: number; y: number } | null>(
-    null,
-  );
   const ref = useRef<HTMLDivElement | null>(null);
 
   const update = (clientX: number, clientY: number) => {
@@ -58,8 +51,6 @@ function PickerSurface({
       clamp01((clientX - r.left) / r.width),
       clamp01((clientY - r.top) / r.height),
     );
-    // موقع المعاينة بإحداثيات الشاشة، فلا يتأثر بالتمرير أو الحواف
-    setPreview({ x: clientX, y: clientY });
   };
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -72,19 +63,10 @@ function PickerSurface({
     if (dragging) update(e.clientX, e.clientY);
   };
 
-  const end = () => {
-    setDragging(false);
-    setPreview(null);
-  };
+  const end = () => setDragging(false);
 
-  const pointStyle = {
-    left: `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`,
-    top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
-  };
-
-  // الفقاعة فوق الإصبع دائماً، وإن لم تتسع فوقه تظهر تحته بنفس المسافة
-  const bubbleFitsAbove =
-    preview !== null && preview.y - BUBBLE_SIZE_PX - BUBBLE_GAP_PX >= 8;
+  const pointLeft = `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`;
+  const pointTop = `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`;
 
   return (
     <div
@@ -103,21 +85,20 @@ function PickerSurface({
       onPointerCancel={end}
       onLostPointerCapture={end}
     >
+      {/* مؤشر العدسة */}
       <div
         className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
-        style={{ ...pointStyle, backgroundColor: color }}
+        style={{ left: pointLeft, top: pointTop, backgroundColor: color }}
       />
-      {dragging && preview && (
+
+      {/* فقاعة المعاينة: حجم ثابت وتبقى على بُعد 6rem فوق المؤشر فقط */}
+      {dragging && (
         <div
-          className="pointer-events-none fixed z-[70] h-24 w-24 rounded-full border-4 border-white shadow-xl"
+          className="pointer-events-none absolute z-10 h-16 w-16 rounded-full border-4 border-white shadow-xl"
           style={{
-            left: preview.x,
-            top: bubbleFitsAbove
-              ? preview.y - BUBBLE_GAP_PX
-              : preview.y + BUBBLE_GAP_PX,
-            transform: bubbleFitsAbove
-              ? "translate(-50%, -100%)"
-              : "translate(-50%, 0)",
+            left: pointLeft,
+            top: `calc(${pointTop} - 6rem)`,
+            transform: "translate(-50%, -50%)",
             backgroundColor: color,
           }}
         />
@@ -145,7 +126,7 @@ export function ColorPicker({
     <div className="space-y-4">
       <PickerSurface
         label={labels.area}
-        className="h-[14rem] w-full rounded-2xl"
+        className="h-48 w-full rounded-2xl"
         x={sat}
         y={1 - val}
         color={current}
