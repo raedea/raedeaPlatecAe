@@ -17,6 +17,7 @@ export default function BottomSheet({
   vh,
   onVhChange,
   maxVh = MAX_SHEET_VH,
+  defaultVh,
   header,
   children,
 }: {
@@ -28,12 +29,14 @@ export default function BottomSheet({
   onVhChange: (vh: number) => void;
   /** الحد الأعلى لارتفاع الورقة عند السحب (بوحدة dvh) */
   maxVh?: number;
+  /** الارتفاع الطبيعي للورقة؛ نصفه هو عتبة الإغلاق عند السحب */
+  defaultVh?: number;
   /** إن وُجد يحل محل صف العنوان الافتراضي، ويكون جزءاً من الهيدر الثابت مع المقبض */
   header?: ReactNode;
   children: ReactNode;
 }) {
   const dragging = useRef(false);
-  // ارتفاع الورقة لحظة بدء السحب، لتحديد عتبة الإغلاق (نصف هذا الارتفاع)
+  // ارتفاع الورقة لحظة بدء السحب، يُستخدم عند عدم تحديد defaultVh
   const dragStartVh = useRef(vh);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -64,8 +67,9 @@ export default function BottomSheet({
     dragging.current = false;
     setIsDragging(false);
 
-    // إذا نزلت الورقة لأقل من نصف ارتفاعها عند بداية السحب تُغلق
-    if (vh < dragStartVh.current / 2) {
+    // عتبة الإغلاق: نصف الارتفاع الطبيعي للورقة
+    const closeAt = (defaultVh ?? dragStartVh.current) / 2;
+    if (vh < closeAt) {
       onVhChange(0);
       window.setTimeout(onClose, 300);
     }
