@@ -3,6 +3,7 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   wallpaperPalette,
   wallpaperFamilies,
@@ -18,6 +19,46 @@ import { chunk, clamp01 } from "./utils";
 /* خلفية ألوان الطيف المستخدمة في الدوائر الخاصة بالعدسة */
 export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
+
+/* قياسات الفقاعة بالبكسل (16px = 1rem) */
+const BUBBLE_SIZE = 64; // h-16 w-16
+const BUBBLE_GAP = 96; // 6rem فوق الإصبع
+const SCREEN_PADDING = 8;
+
+/* ---------- فقاعة المعاينة (عبر Portal فوق كل شيء) ---------- */
+
+function PreviewBubble({
+  x,
+  y,
+  color,
+}: {
+  x: number;
+  y: number;
+  color: string;
+}) {
+  const half = BUBBLE_SIZE / 2;
+  const minX = half + SCREEN_PADDING;
+  const maxX = window.innerWidth - half - SCREEN_PADDING;
+  const minY = half + SCREEN_PADDING;
+
+  // مركز الفقاعة يبقى 6rem فوق الإصبع، ولا يخرج من أعلى الشاشة
+  const centerX = Math.min(maxX, Math.max(minX, x));
+  const centerY = Math.max(minY, y - BUBBLE_GAP);
+
+  return createPortal(
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed z-[100] h-16 w-16 rounded-full border-4 border-white shadow-xl"
+      style={{
+        left: centerX,
+        top: centerY,
+        transform: "translate(-50%, -50%)",
+        backgroundColor: color,
+      }}
+    />,
+    document.body,
+  );
+}
 
 /* ---------- منتقي الألوان المخصص ---------- */
 
@@ -41,7 +82,7 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
-  // إحداثيات الإصبع على الشاشة، تُستخدم لوضع الفقاعة فوقه
+  // إحداثيات الإصبع على الشاشة، تُستخدم لوضع الفقاعة
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(
     null,
   );
@@ -73,6 +114,7 @@ function PickerSurface({
     setPointer(null);
   };
 
+  // الدائرة تبقى داخل حدود مساحة اللون وتمشي مع الحافة
   const pointLeft = `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`;
   const pointTop = `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`;
 
@@ -93,23 +135,13 @@ function PickerSurface({
       onPointerCancel={end}
       onLostPointerCapture={end}
     >
-      {/* مؤشر العدسة */}
       <div
         className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
         style={{ left: pointLeft, top: pointTop, backgroundColor: color }}
       />
 
-      {/* فقاعة المعاينة: fixed لتظهر فوق الهيدر والمحتوى، وتبقى 6rem فوق الإصبع
-          ولا تتجاوز أعلى الشاشة */}
       {dragging && pointer && (
-        <div
-          className="pointer-events-none fixed z-[70] h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white shadow-xl"
-          style={{
-            left: pointer.x,
-            top: `max(2rem, calc(${pointer.y}px - 6rem))`,
-            backgroundColor: color,
-          }}
-        />
+        <PreviewBubble x={pointer.x} y={pointer.y} color={color} />
       )}
     </div>
   );
