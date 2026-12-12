@@ -229,7 +229,7 @@ function Swatch({
 }
 
 export function LensButton({
-  alabel,
+  label,
   onClick,
 }: {
   label: string;
