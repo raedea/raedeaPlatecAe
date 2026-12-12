@@ -19,6 +19,10 @@ import { chunk, clamp01 } from "./utils";
 export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
+/* حجم فقاعة المعاينة أثناء السحب: 6rem ثابتة، والمسافة بينها وبين الإصبع 1.5rem */
+const BUBBLE_SIZE_PX = 96;
+const BUBBLE_GAP_PX = 24;
+
 /* ---------- منتقي الألوان المخصص ---------- */
 
 type PickerSurfaceProps = {
@@ -78,8 +82,9 @@ function PickerSurface({
     top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
   };
 
-  // إذا كان المؤشر قريباً من أعلى الشاشة تظهر المعاينة تحته، وإلا فوقه
-  const showBelow = preview !== null && preview.y < 140;
+  // الفقاعة فوق الإصبع دائماً، وإن لم تتسع فوقه تظهر تحته بنفس المسافة
+  const bubbleFitsAbove =
+    preview !== null && preview.y - BUBBLE_SIZE_PX - BUBBLE_GAP_PX >= 8;
 
   return (
     <div
@@ -104,11 +109,15 @@ function PickerSurface({
       />
       {dragging && preview && (
         <div
-          className="pointer-events-none fixed z-[70] h-16 w-16 rounded-full border-4 border-white shadow-xl"
+          className="pointer-events-none fixed z-[70] h-24 w-24 rounded-full border-4 border-white shadow-xl"
           style={{
             left: preview.x,
-            top: showBelow ? preview.y + 24 : preview.y - 24,
-            transform: showBelow ? "translate(-50%, 0)" : "translate(-50%, -100%)",
+            top: bubbleFitsAbove
+              ? preview.y - BUBBLE_GAP_PX
+              : preview.y + BUBBLE_GAP_PX,
+            transform: bubbleFitsAbove
+              ? "translate(-50%, -100%)"
+              : "translate(-50%, 0)",
             backgroundColor: color,
           }}
         />
@@ -136,7 +145,7 @@ export function ColorPicker({
     <div className="space-y-4">
       <PickerSurface
         label={labels.area}
-        className="h-48 w-full rounded-2xl"
+        className="h-[14rem] w-full rounded-2xl"
         x={sat}
         y={1 - val}
         color={current}
