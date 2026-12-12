@@ -21,8 +21,8 @@ export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
 /* قياسات الفقاعة بالبكسل (16px = 1rem) */
-const BUBBLE_SIZE = 64; // h-16 w-16
-const BUBBLE_GAP = 96; // 6rem فوق نقطة السحب
+const BUBBLE_SIZE = 56; // h-14 w-14 (3.5rem)
+const BUBBLE_GAP = 80; // 5rem فوق نقطة السحب
 const SCREEN_PADDING = 8;
 
 /* ---------- فقاعة المعاينة (عبر Portal فوق كل شيء) ---------- */
@@ -43,14 +43,14 @@ function PreviewBubble({
   const maxX = window.innerWidth - half - SCREEN_PADDING;
   const minY = half + SCREEN_PADDING;
 
-  // مركز الفقاعة يبقى ثابتاً على بُعد 6rem فوق نقطة السحب ولا يخرج من الشاشة
+  // مركز الفقاعة يبقى ثابتاً على بُعد 5rem فوق نقطة السحب ولا يخرج من الشاشة
   const centerX = Math.min(maxX, Math.max(minX, x));
   const centerY = Math.max(minY, y - BUBBLE_GAP);
 
   return createPortal(
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed z-[100] h-16 w-16 rounded-full border-4 border-white shadow-xl"
+      className="pointer-events-none fixed z-[100] h-14 w-14 rounded-full border-[3px] border-neutral-200 shadow-lg ring-1 ring-black/25"
       style={{
         left: centerX,
         top: centerY,
@@ -84,7 +84,7 @@ function PickerSurface({
   className = "",
 }: PickerSurfaceProps) {
   const [dragging, setDragging] = useState(false);
-  // إحداثيات نقطة السحب الفعلية على الشاشة لتثبيت الفقاعة فوقها بـ 6rem
+  // إحداثيات نقطة السحب الفعلية على الشاشة لتثبيت الفقاعة فوقها بـ 5rem
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -126,10 +126,10 @@ function PickerSurface({
     setAnchor(null);
   };
 
-  // الدائرة تبقى داخل حدود مساحة اللون وتمشي مع الحافة (من الملف المرفق)
+  // دقة السحب عند الأطراف والزوايا (0% إلى 100%) مثل المنصات الأخرى
   const pointStyle = {
-    left: `clamp(0.75rem, ${x * 100}%, calc(100% - 0.75rem))`,
-    top: `clamp(0.75rem, ${y * 100}%, calc(100% - 0.75rem))`,
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
   };
 
   const activeAnchor =
@@ -160,7 +160,7 @@ function PickerSurface({
       onFocus={() => syncAnchorFromRect(x, y)}
     >
       <div
-        className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md"
+        className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-200 shadow-md ring-1 ring-black/75"
         style={{ ...pointStyle, backgroundColor: color }}
       />
 
