@@ -8,7 +8,6 @@ import {
 
 export const MAX_SHEET_VH = 93;
 export const MIN_SHEET_VH = 20;
-export const CLOSE_SHEET_VH = 25;
 
 export default function BottomSheet({
   open,
@@ -34,6 +33,8 @@ export default function BottomSheet({
   children: ReactNode;
 }) {
   const dragging = useRef(false);
+  // ارتفاع الورقة لحظة بدء السحب، لتحديد عتبة الإغلاق (نصف هذا الارتفاع)
+  const dragStartVh = useRef(vh);
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function BottomSheet({
   const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     dragging.current = true;
+    dragStartVh.current = vh;
     setIsDragging(true);
   };
 
@@ -62,8 +64,8 @@ export default function BottomSheet({
     dragging.current = false;
     setIsDragging(false);
 
-    if (vh < CLOSE_SHEET_VH) {
-      // إنزال سلس حتى الإغلاق بدلاً من الاختفاء المفاجئ
+    // إذا نزلت الورقة لأقل من نصف ارتفاعها عند بداية السحب تُغلق
+    if (vh < dragStartVh.current / 2) {
       onVhChange(0);
       window.setTimeout(onClose, 300);
     }
