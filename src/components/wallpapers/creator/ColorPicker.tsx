@@ -160,7 +160,9 @@ function PickerSurface({
       onFocus={() => syncAnchorFromRect(x, y)}
     >
       <div
-        className="pointer-events-none absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-200 shadow-md ring-1 ring-black/75"
+        className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-neutral-200 shadow-md ring-1 ring-black/75 transition-[width,height] duration-150 ${
+          dragging ? "h-6 w-6" : "h-4 w-4"
+        }`}
         style={{ ...pointStyle, backgroundColor: color }}
       />
 
@@ -203,7 +205,7 @@ export function ColorPicker({
       />
       <PickerSurface
         label={labels.hue}
-        className="h-6 w-full rounded-full"
+        className="h-5 w-full rounded-full"
         x={hue / 360}
         y={0.5}
         color={hsvToHex(hue, 1, 1)}
