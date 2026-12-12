@@ -21,7 +21,7 @@ export const SPECTRUM_BG =
   "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)";
 
 /* قياسات الفقاعة بالبكسل (16px = 1rem) */
-const BUBBLE_SIZE = 56; // h-14 w-14 (3.5rem)
+const BUBBLE_SIZE = 48; // h-12 w-12 (3rem)
 const BUBBLE_GAP = 80; // 5rem فوق نقطة السحب
 const SCREEN_PADDING = 8;
 
@@ -50,7 +50,7 @@ function PreviewBubble({
   return createPortal(
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed z-[100] h-14 w-14 rounded-full border-[3px] border-neutral-200 shadow-lg ring-1 ring-black/25"
+      className="pointer-events-none fixed z-[100] h-12 w-12 rounded-full border-[3px] border-neutral-200 shadow-lg ring-1 ring-black/25"
       style={{
         left: centerX,
         top: centerY,
