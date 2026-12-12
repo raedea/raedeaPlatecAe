@@ -206,7 +206,7 @@ export function ColorPicker({
       />
       <PickerSurface
         label={labels.hue}
-        className="h-[10px] w-full rounded-full"
+        className="h-[12px] w-full rounded-full"
         x={hue / 360}
         y={0.5}
         color={hsvToHex(hue, 1, 1)}
@@ -264,7 +264,7 @@ export function LensButton({
   );
 }
 
-/* هيدر الصفحة الرئيسية للوحة: تبديل العرض يمين، اسم اللون في المنتصف، علامة الصح يسار */
+/* هيدر الصفحة الرئيسية للوحة: تبديل العرض، اسم اللون في المنتصف، علامة الصح */
 export function PaletteHeader({
   listView,
   onToggleList,
@@ -280,7 +280,6 @@ export function PaletteHeader({
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      {/* البداية (يمين في العربية): أيقونة الشبكة / القائمة فقط */}
       <div className="justify-self-start">
         <button
           type="button"
@@ -303,7 +302,6 @@ export function PaletteHeader({
         {currentName}
       </span>
 
-      {/* النهاية (يسار في العربية): علامة الصح للإغلاق */}
       <div className="justify-self-end">
         <button
           type="button"
@@ -319,7 +317,7 @@ export function PaletteHeader({
   );
 }
 
-/* هيدر صفحة "عرض الكل": سهم الرجوع يمين، اسم اللون في المنتصف، علامة الصح يسار */
+/* هيدر صفحة "عرض الكل": سهم الرجوع، اسم اللون في المنتصف، علامة الصح */
 export function PaletteAllHeader({
   onBack,
   onClose,
@@ -333,7 +331,6 @@ export function PaletteAllHeader({
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      {/* البداية (يمين في العربية): سهم الرجوع إلى اللوحة الرئيسية */}
       <div className="justify-self-start">
         <button
           type="button"
@@ -351,7 +348,6 @@ export function PaletteAllHeader({
         {currentName}
       </span>
 
-      {/* النهاية (يسار في العربية): علامة الصح للإغلاق */}
       <div className="justify-self-end">
         <button
           type="button"
