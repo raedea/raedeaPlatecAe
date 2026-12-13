@@ -1,13 +1,9 @@
 // components/wallpapers/creator/WallpaperCreator.tsx
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useState,
-  type ReactNode,
-} from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { useTranslations } from "@/i18n/context";
+import { useLocale } from "@/i18n/navigation";
 import BottomSheet from "@/components/ui/BottomSheet";
 import DownloadButtons from "@/components/ui/DownloadButtons";
 import type { PaletteShade } from "@/data/wallpaperPalette";
@@ -194,8 +190,7 @@ function ColorCircleButton({
 /* ---------- المكوّن الرئيسي ---------- */
 
 export default function WallpaperCreator() {
-  const t = useTranslations("wallpaper");
-  const tc = useTranslations();
+  const t = useTranslations();
   const locale = useLocale();
   const isRtl = locale === "ar";
   const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
@@ -260,7 +255,8 @@ export default function WallpaperCreator() {
 
   const activeHex = (activeTarget === "primary" ? primary : secondary).toUpperCase();
   const currentShade = findClosestShade(activeHex);
-  const currentName = currentShade ? tc(currentShade.key) : activeHex;
+  // أسماء الألوان مفاتيح في جذر ملف الترجمة
+  const currentName = currentShade ? t(currentShade.key) : activeHex;
 
   const canUseEyeDropper =
     typeof window !== "undefined" && "EyeDropper" in window;
@@ -308,6 +304,10 @@ export default function WallpaperCreator() {
     color: primary,
     color2: style === "solid" ? primary : secondary,
   };
+
+  const sizeRangeText = t("sizeRange")
+    .replace("{min}", String(MIN_DIM))
+    .replace("{max}", String(MAX_DIM));
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 bg-[#FAFAFA] p-3 sm:p-5 dark:bg-[#121212]">
@@ -427,7 +427,7 @@ export default function WallpaperCreator() {
             customColor: t("customColor"),
             eyeDropper: t("eyeDropper"),
           }}
-          tc={tc}
+          tc={t}
           currentHex={activeHex}
           canUseEyeDropper={canUseEyeDropper}
           onPick={applyPaletteColor}
@@ -638,9 +638,7 @@ export default function WallpaperCreator() {
               />
             </label>
           </div>
-          <p className="text-xs text-neutral-500">
-            {t("sizeRange", { min: MIN_DIM, max: MAX_DIM })}
-          </p>
+          <p className="text-xs text-neutral-500">{sizeRangeText}</p>
         </div>
       </BottomSheet>
     </div>
