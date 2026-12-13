@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+aimport { useEffect, useId, useState, type ReactNode } from "react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import DownloadButtons from "@/components/ui/DownloadButtons";
 import type { PaletteShade } from "@/data/wallpaperPalette";
