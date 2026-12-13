@@ -79,6 +79,9 @@ export default function ViewportRuler({ children }: { children: ReactNode }) {
       ? "قياسات: كامل"
       : `قياسات: ${width} × ${height}`;
 
+  const scaledWidth = Math.round(width * scale);
+  const scaledHeight = Math.round(height * scale);
+
   return (
     <div className="flex min-h-screen flex-col bg-[#FAFAFA] dark:bg-neutral-900">
       {/* شريط علوي بزر قياسات واحد */}
@@ -199,14 +202,15 @@ export default function ViewportRuler({ children }: { children: ReactNode }) {
       ) : (
         <div
           ref={stageRef}
+          dir="ltr"
           className="flex flex-1 items-center justify-center overflow-hidden bg-neutral-200/70 p-3 dark:bg-neutral-950"
         >
           <div
             style={{
-              width: `${width * scale}px`,
-              height: `${height * scale}px`,
+              width: `${scaledWidth}px`,
+              height: `${scaledHeight}px`,
             }}
-            className="relative overflow-hidden rounded-2xl border-2 border-neutral-500/50 bg-[#FAFAFA] shadow-2xl dark:bg-neutral-900"
+            className="relative shrink-0 overflow-hidden rounded-2xl border-2 border-neutral-500/50 bg-[#FAFAFA] shadow-2xl dark:bg-neutral-900"
           >
             <div
               style={{
