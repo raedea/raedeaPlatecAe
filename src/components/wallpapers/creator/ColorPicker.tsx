@@ -99,7 +99,7 @@ function PickerSurface({
     onChange(nx, ny);
     setAnchor({
       x: r.left + nx * r.width,
-      y: r.top + ny * r.height,
+      y: r.top + y * r.height,
     });
   };
 
