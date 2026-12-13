@@ -19,7 +19,6 @@ export default function BottomSheet({
   maxVh = MAX_SHEET_VH,
   defaultVh,
   header,
-  variant = "default",
   children,
 }: {
   open: boolean;
@@ -34,19 +33,12 @@ export default function BottomSheet({
   defaultVh?: number;
   /** إن وُجد يحل محل صف العنوان الافتراضي، ويكون جزءاً من الهيدر الثابت مع المقبض */
   header?: ReactNode;
-  /**
-   * default: ورقة سفلية في كل الشاشات.
-   * palette: سفلية في الهاتف (< 768px)، جانبية في الآيباد (768px - 1023px)،
-   *          وسفلية أكبر قليلاً على الشاشات الكبيرة (1024px+).
-   */
-  variant?: "default" | "palette";
   children: ReactNode;
 }) {
   const dragging = useRef(false);
   // ارتفاع الورقة لحظة بدء السحب، يُستخدم عند عدم تحديد defaultVh
   const dragStartVh = useRef(vh);
   const [isDragging, setIsDragging] = useState(false);
-  const isPalette = variant === "palette";
 
   useEffect(() => {
     if (!open) return;
@@ -83,36 +75,15 @@ export default function BottomSheet({
     }
   };
 
-  // كلاسات الوضع الجانبي: تعمل فقط بين 768px و1023px
-  const sideRoot = isPalette
-    ? "md:max-lg:left-auto md:max-lg:top-0 md:max-lg:bottom-0 md:max-lg:justify-end"
-    : "";
-
-  const sidePanel = isPalette
-    ? [
-        "md:max-lg:!h-full",
-        "md:max-lg:w-[360px]",
-        "md:max-lg:max-w-none",
-        "md:max-lg:rounded-none",
-        "md:max-lg:border-y-0",
-        "md:max-lg:border-s-0",
-        "md:max-lg:border-e-2",
-        "md:max-lg:shadow-2xl",
-      ].join(" ")
-    : "";
-
-  // على الشاشات الكبيرة (1024px+) تكون الورقة السفلية أعرض قليلاً
-  const largeBottom = isPalette ? "lg:max-w-xl" : "";
-
   return (
     <div
       role="dialog"
       aria-label={title}
       aria-modal="false"
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center ${sideRoot}`}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center md:inset-x-auto md:bottom-0 md:right-0 md:top-0 md:justify-end"
     >
       <div
-        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] ${largeBottom} ${sidePanel} ${
+        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] md:!h-full md:w-[380px] md:max-w-none md:rounded-none md:border-0 md:border-l-2 md:shadow-2xl lg:w-[440px] ${
           isDragging ? "" : "transition-[height] duration-300 ease-out"
         }`}
         style={{ height: `${vh}dvh` }}
@@ -128,16 +99,14 @@ export default function BottomSheet({
             onPointerMove={onHandleMove}
             onPointerUp={onHandleUp}
             onPointerCancel={onHandleUp}
-            className={`flex cursor-grab touch-none justify-center py-3 ${
-              isPalette ? "md:max-lg:hidden" : ""
-            }`}
+            className="flex cursor-grab touch-none justify-center py-3 md:hidden"
             aria-hidden="true"
           >
             <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
           </div>
 
           {header ?? (
-            <div className="flex items-center justify-between px-4 pb-3">
+            <div className="flex items-center justify-between px-4 pb-3 md:pt-4">
               <h3 className="text-sm font-semibold">{title}</h3>
               <button
                 type="button"
