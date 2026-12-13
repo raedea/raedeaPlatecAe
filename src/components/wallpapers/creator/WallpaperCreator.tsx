@@ -2,8 +2,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { useTranslations } from "@/i18n/context";
-import { useLocale } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import BottomSheet from "@/components/ui/BottomSheet";
 import DownloadButtons from "@/components/ui/DownloadButtons";
 import type { PaletteShade } from "@/data/wallpaperPalette";
@@ -29,109 +28,7 @@ import {
 } from "./utils";
 import { ColorPicker, PaletteContent } from "./ColorPicker";
 
-/* ---------- أيقونات ---------- */
-
-function CheckIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 13l4 4L19 7" />
-    </svg>
-  );
-}
-
-function ListIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-    </svg>
-  );
-}
-
-function BackIcon({ flip }: { flip: boolean }) {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`transition-transform duration-300 ${flip ? "rotate-180" : ""}`}
-      aria-hidden="true"
-    >
-      <path d="M19 12H5M12 19l-7-7 7-7" />
-    </svg>
-  );
-}
-
-/* ---------- عناصر صغيرة ---------- */
-
-function IconButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-    >
-      {children}
-    </button>
-  );
-}
-
-function SheetHeader({
-  dir,
-  start,
-  title,
-  end,
-}: {
-  dir: "rtl" | "ltr";
-  start?: ReactNode;
-  title?: string;
-  end?: ReactNode;
-}) {
-  return (
-    <div
-      dir={dir}
-      className="flex items-center justify-between gap-2 px-3 pb-3"
-    >
-      <div className="flex h-10 w-10 items-center justify-center">{start}</div>
-      <span className="min-w-0 truncate text-sm font-semibold">{title}</span>
-      <div className="flex h-10 w-10 items-center justify-center">{end}</div>
-    </div>
-  );
-}
+/* ---------- أزرار صغيرة ---------- */
 
 function Chip({
   active,
@@ -190,11 +87,8 @@ function ColorCircleButton({
 /* ---------- المكوّن الرئيسي ---------- */
 
 export default function WallpaperCreator() {
-  const t = useTranslations();
-  const locale = useLocale();
-  const isRtl = locale === "ar";
-  const dir: "rtl" | "ltr" = isRtl ? "rtl" : "ltr";
-
+  const t = useTranslations("wallpaper");
+  const tc = useTranslations();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const gradId = `wp-grad-${uid}`;
 
@@ -212,7 +106,6 @@ export default function WallpaperCreator() {
   >(null);
   const [sheetVh, setSheetVh] = useState(DEFAULT_SHEET_VH);
   const [activeTarget, setActiveTarget] = useState<"primary" | "secondary">("primary");
-  const [paletteExpanded, setPaletteExpanded] = useState(false);
 
   const [wInput, setWInput] = useState("1920");
   const [hInput, setHInput] = useState("1080");
@@ -224,7 +117,6 @@ export default function WallpaperCreator() {
   const closeSheet = () => {
     setActiveSheet(null);
     setSheetVh(DEFAULT_SHEET_VH);
-    setPaletteExpanded(false);
   };
 
   const currentHsv = activeTarget === "primary" ? hsv : secondHsv;
@@ -255,8 +147,7 @@ export default function WallpaperCreator() {
 
   const activeHex = (activeTarget === "primary" ? primary : secondary).toUpperCase();
   const currentShade = findClosestShade(activeHex);
-  // أسماء الألوان مفاتيح في جذر ملف الترجمة
-  const currentName = currentShade ? t(currentShade.key) : activeHex;
+  const currentName = currentShade ? tc(currentShade.key) : activeHex;
 
   const canUseEyeDropper =
     typeof window !== "undefined" && "EyeDropper" in window;
@@ -305,41 +196,8 @@ export default function WallpaperCreator() {
     color2: style === "solid" ? primary : secondary,
   };
 
-  const sizeRangeText = t("sizeRange")
-    .replace("{min}", String(MIN_DIM))
-    .replace("{max}", String(MAX_DIM));
-
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 bg-[#FAFAFA] p-3 sm:p-5 dark:bg-[#121212]">
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm dark:bg-[#1e1e1e]">
-        <ColorCircleButton
-          label={t("palette")}
-          color={primary}
-          onClick={() => {
-            setActiveTarget("primary");
-            setActiveSheet("palette");
-          }}
-        />
-        <ColorCircleButton
-          label={t("customColor")}
-          color="conic-gradient(red, yellow, lime, cyan, blue, magenta, red)"
-          showPlus
-          onClick={() => {
-            setActiveTarget("primary");
-            setActiveSheet("custom");
-          }}
-        />
-        <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
-          {primary.toUpperCase()}
-        </span>
-        <Chip active={false} onClick={() => setActiveSheet("style")}>
-          {t("style")}: {t(style)}
-        </Chip>
-        <Chip active={false} onClick={() => setActiveSheet("size")}>
-          {t("size")}: {w} × {h}
-        </Chip>
-      </div>
-
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 bg-[#FAFAFA] p-3 pb-32 dark:bg-[#121212] sm:p-5 sm:pb-32">
       <div className="flex flex-col gap-4 rounded-2xl border-2 border-black bg-[#FFFFFF] p-4 dark:border-neutral-700 dark:bg-[#1e1e1e]">
         <div className="flex items-center justify-center rounded-xl bg-neutral-100 p-3 dark:bg-[#121212]">
           <svg
@@ -389,6 +247,37 @@ export default function WallpaperCreator() {
         />
       </div>
 
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
+        <div className="pointer-events-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 border-t-2 border-black bg-white px-4 py-3 dark:border-neutral-700 dark:bg-[#1e1e1e]">
+          <ColorCircleButton
+            label={t("palette")}
+            color={primary}
+            onClick={() => {
+              setActiveTarget("primary");
+              setActiveSheet("palette");
+            }}
+          />
+          <ColorCircleButton
+            label={t("customColor")}
+            color="conic-gradient(red, yellow, lime, cyan, blue, magenta, red)"
+            showPlus
+            onClick={() => {
+              setActiveTarget("primary");
+              setActiveSheet("custom");
+            }}
+          />
+          <span className="font-mono text-xs text-neutral-700 dark:text-neutral-300">
+            {primary.toUpperCase()}
+          </span>
+          <Chip active={false} onClick={() => setActiveSheet("style")}>
+            {t("style")}: {t(style)}
+          </Chip>
+          <Chip active={false} onClick={() => setActiveSheet("size")}>
+            {t("size")}: {w} × {h}
+          </Chip>
+        </div>
+      </div>
+
       <BottomSheet
         open={activeSheet === "palette"}
         onClose={closeSheet}
@@ -396,45 +285,12 @@ export default function WallpaperCreator() {
         closeLabel={t("close")}
         vh={sheetVh}
         onVhChange={setSheetVh}
-        dir={dir}
-        header={
-          <SheetHeader
-            dir={dir}
-            title={currentName}
-            start={
-              <IconButton
-                label={paletteExpanded ? t("back") : t("showAll")}
-                onClick={() => setPaletteExpanded((v) => !v)}
-              >
-                {paletteExpanded ? <BackIcon flip={isRtl} /> : <ListIcon />}
-              </IconButton>
-            }
-            end={
-              <IconButton label={t("close")} onClick={closeSheet}>
-                <CheckIcon />
-              </IconButton>
-            }
-          />
-        }
       >
         <PaletteContent
-          dir={dir}
-          expanded={paletteExpanded}
-          onToggle={() => setPaletteExpanded((v) => !v)}
-          labels={{
-            showAll: t("showAll"),
-            back: t("back"),
-            customColor: t("customColor"),
-            eyeDropper: t("eyeDropper"),
-          }}
-          tc={t}
-          currentHex={activeHex}
-          canUseEyeDropper={canUseEyeDropper}
+          labels={{ showAll: t("showAll"), back: t("back") }}
+          tc={tc}
+          currentName={currentName}
           onPick={applyPaletteColor}
-          onEyeDropper={pickFromScreen}
-          onCustom={() => {
-            setActiveSheet("custom");
-          }}
         />
       </BottomSheet>
 
@@ -445,17 +301,6 @@ export default function WallpaperCreator() {
         closeLabel={t("close")}
         vh={sheetVh}
         onVhChange={setSheetVh}
-        dir={dir}
-        header={
-          <SheetHeader
-            dir={dir}
-            end={
-              <IconButton label={t("close")} onClick={closeSheet}>
-                <CheckIcon />
-              </IconButton>
-            }
-          />
-        }
       >
         {style !== "solid" && (
           <div className="mb-4 flex gap-2">
@@ -482,7 +327,7 @@ export default function WallpaperCreator() {
           labels={{ area: t("pickerLabel"), hue: t("hueLabel") }}
         />
 
-        <div dir={dir} className="mt-4 flex items-center gap-2">
+        <div className="mt-4 flex items-center gap-2">
           <div className="flex flex-1 items-center rounded-full border border-neutral-300 bg-neutral-50 px-3 dark:border-neutral-600 dark:bg-[#2a2a2a]">
             <span className="text-neutral-500">#</span>
             <input
@@ -515,25 +360,8 @@ export default function WallpaperCreator() {
         closeLabel={t("close")}
         vh={sheetVh}
         onVhChange={setSheetVh}
-        dir={dir}
-        header={
-          <SheetHeader
-            dir={dir}
-            title={currentName}
-            start={
-              <IconButton label={t("back")} onClick={closeSheet}>
-                <BackIcon flip={isRtl} />
-              </IconButton>
-            }
-            end={
-              <IconButton label={t("close")} onClick={closeSheet}>
-                <CheckIcon />
-              </IconButton>
-            }
-          />
-        }
       >
-        <div dir={dir} className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {STYLES.map((s) => (
             <Chip key={s} active={style === s} onClick={() => setStyle(s)}>
               {t(s)}
@@ -541,7 +369,7 @@ export default function WallpaperCreator() {
           ))}
         </div>
         {style !== "solid" && (
-          <div dir={dir} className="mt-5 space-y-3">
+          <div className="mt-5 space-y-3">
             <p className="text-xs text-neutral-500">{t("secondaryColor")}</p>
             <div className="flex items-center gap-3">
               <ColorCircleButton
@@ -565,23 +393,6 @@ export default function WallpaperCreator() {
         closeLabel={t("close")}
         vh={sheetVh}
         onVhChange={setSheetVh}
-        dir={dir}
-        header={
-          <SheetHeader
-            dir={dir}
-            title={currentName}
-            start={
-              <IconButton label={t("back")} onClick={closeSheet}>
-                <BackIcon flip={isRtl} />
-              </IconButton>
-            }
-            end={
-              <IconButton label={t("close")} onClick={closeSheet}>
-                <CheckIcon />
-              </IconButton>
-            }
-          />
-        }
       >
         <div className="flex flex-col gap-2">
           {PRESETS.map((p) => (
@@ -638,7 +449,9 @@ export default function WallpaperCreator() {
               />
             </label>
           </div>
-          <p className="text-xs text-neutral-500">{sizeRangeText}</p>
+          <p className="text-xs text-neutral-500">
+            {t("sizeRange", { min: MIN_DIM, max: MAX_DIM })}
+          </p>
         </div>
       </BottomSheet>
     </div>
