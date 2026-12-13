@@ -1,6 +1,3 @@
-// components/ui/BottomSheet.tsx
-"use client";
-
 import {
   useEffect,
   useRef,
@@ -11,7 +8,6 @@ import {
 
 export const MAX_SHEET_VH = 93;
 export const MIN_SHEET_VH = 20;
-export const CLOSE_SHEET_VH = 25;
 
 export default function BottomSheet({
   open,
@@ -20,8 +16,9 @@ export default function BottomSheet({
   closeLabel,
   vh,
   onVhChange,
+  maxVh = MAX_SHEET_VH,
+  defaultVh,
   header,
-  dir,
   children,
 }: {
   open: boolean;
@@ -30,11 +27,17 @@ export default function BottomSheet({
   closeLabel: string;
   vh: number;
   onVhChange: (vh: number) => void;
+  /** الحد الأعلى لارتفاع الورقة عند السحب (بوحدة dvh) */
+  maxVh?: number;
+  /** الارتفاع الطبيعي للورقة؛ نصفه هو عتبة الإغلاق عند السحب */
+  defaultVh?: number;
+  /** إن وُجد يحل محل صف العنوان الافتراضي، ويكون جزءاً من الهيدر الثابت مع المقبض */
   header?: ReactNode;
-  dir?: "rtl" | "ltr";
   children: ReactNode;
 }) {
   const dragging = useRef(false);
+  // ارتفاع الورقة لحظة بدء السحب، يُستخدم عند عدم تحديد defaultVh
+  const dragStartVh = useRef(vh);
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
@@ -49,13 +52,14 @@ export default function BottomSheet({
   const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     dragging.current = true;
+    dragStartVh.current = vh;
     setIsDragging(true);
   };
 
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragging.current) return;
     const pct = ((window.innerHeight - e.clientY) / window.innerHeight) * 100;
-    onVhChange(Math.min(MAX_SHEET_VH, Math.max(MIN_SHEET_VH, pct)));
+    onVhChange(Math.min(maxVh, Math.max(MIN_SHEET_VH, pct)));
   };
 
   const onHandleUp = () => {
@@ -63,8 +67,9 @@ export default function BottomSheet({
     dragging.current = false;
     setIsDragging(false);
 
-    if (vh < CLOSE_SHEET_VH) {
-      // إنزال سلس حتى الإغلاق بدلاً من الاختفاء المفاجئ
+    // عتبة الإغلاق: نصف الارتفاع الطبيعي للورقة
+    const closeAt = (defaultVh ?? dragStartVh.current) / 2;
+    if (vh < closeAt) {
       onVhChange(0);
       window.setTimeout(onClose, 300);
     }
@@ -75,40 +80,49 @@ export default function BottomSheet({
       role="dialog"
       aria-label={title}
       aria-modal="false"
-      dir={dir}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center md:inset-x-auto md:bottom-0 md:right-0 md:top-0 md:justify-end"
     >
       <div
-        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] ${
+        className={`pointer-events-auto flex w-full max-w-md flex-col rounded-t-2xl border-2 border-b-0 border-black bg-white shadow-xl dark:border-neutral-700 dark:bg-[#1e1e1e] md:!h-full md:w-[380px] md:max-w-none md:rounded-none md:border-0 md:border-l-2 md:shadow-2xl lg:w-[440px] ${
           isDragging ? "" : "transition-[height] duration-300 ease-out"
         }`}
-        style={{ height: `${vh}vh` }}
+        style={{ height: `${vh}dvh` }}
       >
+        {/* الهيدر الموحد: المقبض + الشريط في كتلة واحدة لا تتمرر */}
         <div
-          onPointerDown={onHandleDown}
-          onPointerMove={onHandleMove}
-          onPointerUp={onHandleUp}
-          onPointerCancel={onHandleUp}
-          className="flex cursor-grab touch-none justify-center py-3"
-          aria-hidden="true"
+          className={`shrink-0 ${
+            header ? "border-b border-black/10 dark:border-white/10" : ""
+          }`}
         >
-          <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+          <div
+            onPointerDown={onHandleDown}
+            onPointerMove={onHandleMove}
+            onPointerUp={onHandleUp}
+            onPointerCancel={onHandleUp}
+            className="flex cursor-grab touch-none justify-center py-3 md:hidden"
+            aria-hidden="true"
+          >
+            <span className="h-1.5 w-12 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+          </div>
+
+          {header ?? (
+            <div className="flex items-center justify-between px-4 pb-3 md:pt-4">
+              <h3 className="text-sm font-semibold">{title}</h3>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              >
+                {closeLabel}
+              </button>
+            </div>
+          )}
         </div>
 
-        {header ?? (
-          <div className="flex items-center justify-between px-4 pb-3">
-            <h3 className="text-sm font-semibold">{title}</h3>
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-full px-3 py-1 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-            >
-              {closeLabel}
-            </button>
-          </div>
-        )}
-
-        <div className="flex-1 overflow-y-auto px-4 pb-6">{children}</div>
+        {/* المحتوى فقط هو القابل للتمرير */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+          {children}
+        </div>
       </div>
     </div>
   );
