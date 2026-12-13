@@ -9,6 +9,7 @@ import {
 } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ViewportRuler from "./components/ViewportRuler";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { I18nProvider } from "@/i18n/context";
 import { loadMessages, type Messages } from "@/i18n/request";
@@ -50,18 +51,26 @@ function Shell() {
   }, [locale]);
 
   // لا نعرض شيئاً حتى تُحمَّل ترجمات اللغة الحالية
-  if (!loaded || loaded.locale !== locale) return null;
+  if (!loaded || loaded.locale !== locale) {
+    return (
+      <ViewportRuler>
+        <div className="flex-1" />
+      </ViewportRuler>
+    );
+  }
 
   return (
     <I18nProvider messages={loaded.messages}>
       <ThemeProvider>
-        <Header />
-        <main className="flex flex-1 flex-col">
-          <div className="flex-1">
-            <Outlet />
-          </div>
-          <Footer />
-        </main>
+        <ViewportRuler>
+          <Header />
+          <main className="flex flex-1 flex-col">
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <Footer />
+          </main>
+        </ViewportRuler>
       </ThemeProvider>
     </I18nProvider>
   );
