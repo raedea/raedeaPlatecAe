@@ -12,6 +12,7 @@ const PRESETS: DevicePreset[] = [
   { id: "iphone-se", label: "iPhone SE", width: 375, height: 667 },
   { id: "galaxy-s24", label: "Galaxy S24 Ultra", width: 412, height: 915 },
   { id: "ipad-mini", label: "iPad Mini", width: 768, height: 1024 },
+  { id: "ipad-landscape-1024", label: "1024 × 768", width: 1024, height: 768 },
   { id: "ipad-pro-11", label: 'iPad Pro 11"', width: 834, height: 1194 },
   { id: "macbook-air", label: 'MacBook Air 13"', width: 1280, height: 800 },
   { id: "desktop-fhd", label: "Desktop FHD", width: 1920, height: 1080 },
