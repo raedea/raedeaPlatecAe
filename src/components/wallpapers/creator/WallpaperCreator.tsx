@@ -310,7 +310,6 @@ export default function WallpaperCreator() {
         onVhChange={setSheetVh}
         maxVh={PALETTE_MAX_VH}
         defaultVh={PALETTE_VH}
-        variant="palette"
         header={
           paletteAll ? (
             <PaletteAllHeader
