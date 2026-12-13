@@ -284,8 +284,9 @@ export default function WallpaperCreator() {
         />
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center">
-        <div className="pointer-events-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 border-t-2 border-black bg-white px-4 py-3 dark:border-neutral-700 dark:bg-[#1e1e1e]">
+      {/* شريط الأزرار: أسفل الشاشة على الهاتف، وعمودي على الجانب الأيسر على التابلت والكمبيوتر */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center md:inset-x-auto md:bottom-auto md:left-4 md:right-auto md:top-1/2 md:-translate-y-1/2">
+        <div className="pointer-events-auto flex w-full max-w-5xl flex-wrap items-center justify-center gap-3 border-t-2 border-black bg-white px-4 py-3 dark:border-neutral-700 dark:bg-[#1e1e1e] md:w-auto md:max-w-none md:flex-col md:rounded-2xl md:border-2 md:px-3 md:py-4">
           <ColorCircleButton
             label={t("palette")}
             color={SPECTRUM_BG}
