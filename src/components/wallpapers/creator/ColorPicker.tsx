@@ -162,54 +162,34 @@ function Swatch({
   );
 }
 
-function ChevronButton({
-  expanded,
-  label,
-  onClick,
-}: {
-  expanded: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={expanded}
-      className="flex items-center gap-2 rounded-full bg-neutral-100 px-4 py-2 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
-    >
-      <span>{label}</span>
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-        aria-hidden="true"
-      >
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-    </button>
-  );
-}
-
 export function PaletteContent({
+  dir,
+  expanded,
+  onToggle,
   labels,
   tc,
-  currentName,
+  currentHex,
+  canUseEyeDropper,
   onPick,
+  onEyeDropper,
+  onCustom,
 }: {
-  labels: { showAll: string; back: string };
+  dir: "rtl" | "ltr";
+  expanded: boolean;
+  onToggle: () => void;
+  labels: {
+    showAll: string;
+    back: string;
+    customColor: string;
+    eyeDropper: string;
+  };
   tc: (key: string) => string;
-  currentName: string;
+  currentHex: string;
+  canUseEyeDropper: boolean;
   onPick: (shade: PaletteShade) => void;
+  onEyeDropper: () => void;
+  onCustom: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-
   const renderSwatch = (shade: PaletteShade) => (
     <Swatch
       key={shade.key}
@@ -221,13 +201,63 @@ export function PaletteContent({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-center gap-3">
-        <span className="text-base font-semibold">{currentName}</span>
-        <ChevronButton
-          expanded={expanded}
-          label={expanded ? labels.back : labels.showAll}
-          onClick={() => setExpanded((v) => !v)}
-        />
+      <div dir={dir} className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          className="flex items-center gap-2 rounded-full bg-neutral-100 px-4 py-2 text-sm transition hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+        >
+          <span>{expanded ? labels.back : labels.showAll}</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <span
+            aria-label={currentHex}
+            className="h-10 w-10 rounded-full border border-black/10"
+            style={{ background: currentHex }}
+          />
+          {canUseEyeDropper && (
+            <button
+              type="button"
+              onClick={onEyeDropper}
+              aria-label={labels.eyeDropper}
+              title={labels.eyeDropper}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:hover:bg-neutral-800"
+            >
+              ✎
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onCustom}
+            aria-label={labels.customColor}
+            title={labels.customColor}
+            className="relative h-10 w-10 rounded-full border-2 border-black shadow-md transition hover:scale-105 dark:border-white"
+            style={{
+              background:
+                "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
+            }}
+          >
+            <span className="absolute inset-0 flex items-center justify-center text-xl font-bold text-white drop-shadow">
+              +
+            </span>
+          </button>
+        </div>
       </div>
 
       {!expanded ? (
