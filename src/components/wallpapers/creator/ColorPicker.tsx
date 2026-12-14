@@ -11,7 +11,6 @@ import {
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
 import { CheckIcon } from "@/components/icons/base";
-import BackArrow from "@/components/icons/BackArrow";
 import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
 import { chunk, clamp01 } from "./utils";
@@ -303,29 +302,18 @@ export function PaletteHeader({
 }
 
 export function PaletteAllHeader({
-  onBack,
   onClose,
   labels,
   currentName,
 }: {
-  onBack: () => void;
+  onBack?: () => void;
   onClose: () => void;
   labels: { back: string; close: string };
   currentName: string;
 }) {
   return (
     <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center px-4">
-      <div className="justify-self-start">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={labels.back}
-          title={labels.back}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-900 transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-        >
-          <BackArrow className="size-5" />
-        </button>
-      </div>
+      <div className="justify-self-start" />
 
       <span className="max-w-[10rem] truncate text-center text-base font-semibold">
         {currentName}
