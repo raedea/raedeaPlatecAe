@@ -215,6 +215,15 @@ export default function WallpaperCreator() {
   const [activeTarget, setActiveTarget] = useState<"primary" | "secondary">("primary");
   const [paletteList, setPaletteList] = useState(false);
   const [paletteAll, setPaletteAll] = useState(false);
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+
+  const handleUploadImage = (file: File) => {
+    const url = URL.createObjectURL(file);
+    setUploadedImage((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return url;
+    });
+  };
 
   const [wInput, setWInput] = useState("1920");
   const [hInput, setHInput] = useState("1080");
@@ -348,10 +357,12 @@ export default function WallpaperCreator() {
         onCustomColor={() => openCustom("primary")}
         onPickScreen={pickFromScreen}
         canUseEyeDropper={canUseEyeDropper}
+        onUploadImage={handleUploadImage}
         labels={{
           customColor: t("customColor"),
           eyeDropper: t("eyeDropper"),
           showAll: t("showAll"),
+          uploadImage: t("uploadImage"),
         }}
       />
       <PaletteContent
@@ -612,6 +623,16 @@ export default function WallpaperCreator() {
                 </defs>
               )}
               <rect width={w} height={h} fill={fill} />
+              {uploadedImage && (
+                <image
+                  href={uploadedImage}
+                  x="0"
+                  y="0"
+                  width={w}
+                  height={h}
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              )}
             </svg>
           </div>
 
