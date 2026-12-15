@@ -10,7 +10,6 @@ import {
   type PaletteShade,
 } from "@/data/wallpaperPalette";
 import { hsvToHex } from "@/lib/wallpaperExport";
-import AddImageIcon from "@/components/icons/AddImageIcon";
 import { CheckIcon } from "@/components/icons/base";
 import GridIcon from "@/components/icons/GridIcon";
 import ListIcon from "@/components/icons/ListIcon";
@@ -341,7 +340,6 @@ export function PaletteToolbar({
   onCustomColor,
   onPickScreen,
   canUseEyeDropper,
-  onUploadImage,
   labels,
 }: {
   color: string;
@@ -349,21 +347,12 @@ export function PaletteToolbar({
   onCustomColor: () => void;
   onPickScreen: () => void;
   canUseEyeDropper: boolean;
-  onUploadImage: (file: File) => void;
-  labels: {
-    customColor: string;
-    eyeDropper: string;
-    showAll: string;
-    uploadImage: string;
-  };
+  labels: { customColor: string; eyeDropper: string; showAll: string };
 }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   return (
     <div className="flex items-center justify-between gap-3 pb-5 pt-4">
       <div className="flex items-center gap-3">
         <LensButton label={labels.customColor} onClick={onCustomColor} />
-
         {canUseEyeDropper && (
           <button
             type="button"
@@ -375,28 +364,6 @@ export function PaletteToolbar({
             ✎
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          aria-label={labels.uploadImage}
-          title={labels.uploadImage}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-[#2a2a2a] dark:text-neutral-300 dark:hover:bg-neutral-800"
-        >
-          <AddImageIcon className="size-5" />
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onUploadImage(file);
-            e.target.value = "";
-          }}
-        />
-
         <span
           aria-hidden="true"
           className="h-10 w-10 shrink-0 rounded-full border border-black/10"
