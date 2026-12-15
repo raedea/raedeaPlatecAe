@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import DownloadButtons from "@/components/ui/DownloadButtons";
 import type { PaletteShade } from "@/data/wallpaperPalette";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/wallpaperExport";
 import { useTranslations } from "@/i18n/context";
 import { CheckIcon } from "@/components/icons/base";
+import AddImageIcon from "@/components/icons/AddImageIcon";
 import {
   DEFAULT_SHEET_VH,
   FORMATS,
@@ -216,6 +217,9 @@ export default function WallpaperCreator() {
   const [paletteList, setPaletteList] = useState(false);
   const [paletteAll, setPaletteAll] = useState(false);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const openUpload = () => fileInputRef.current?.click();
 
   const handleUploadImage = (file: File) => {
     const url = URL.createObjectURL(file);
@@ -357,12 +361,10 @@ export default function WallpaperCreator() {
         onCustomColor={() => openCustom("primary")}
         onPickScreen={pickFromScreen}
         canUseEyeDropper={canUseEyeDropper}
-        onUploadImage={handleUploadImage}
         labels={{
           customColor: t("customColor"),
           eyeDropper: t("eyeDropper"),
           showAll: t("showAll"),
-          uploadImage: t("uploadImage"),
         }}
       />
       <PaletteContent
@@ -581,11 +583,27 @@ export default function WallpaperCreator() {
                   label={t("size")}
                   value={`${w} × ${h}`}
                 />
+                <StackItem
+                  onClick={openUpload}
+                  label={t("uploadImage")}
+                />
               </div>
             </>
           )}
         </aside>
       )}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) handleUploadImage(file);
+          e.target.value = "";
+        }}
+      />
 
       {/* المحتوى الرئيسي: المعاينة وزر التنزيل */}
       <div
@@ -665,6 +683,15 @@ export default function WallpaperCreator() {
                 color={SPECTRUM_BG}
                 onClick={openPalette}
               />
+              <button
+                type="button"
+                onClick={openUpload}
+                aria-label={t("uploadImage")}
+                title={t("uploadImage")}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-black/25 text-black hover:bg-black/5 dark:border-white/30 dark:text-white dark:hover:bg-white/10"
+              >
+                <AddImageIcon className="size-5" />
+              </button>
               <Chip active={false} onClick={() => setActiveSheet("style")}>
                 {t("style")}: {t(style)}
               </Chip>
