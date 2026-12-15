@@ -24,6 +24,7 @@
     "error": "Export failed, please try again.",
     "close": "Close",
     "showAll": "Show all",
+    "uploadImage": "Upload image",
     "listView": "Toggle view"
   }
 }
