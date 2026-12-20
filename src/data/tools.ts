@@ -2,8 +2,8 @@ export type Tool = { slug: string; titleKey: string };
 export type Category = { slug: string; titleKey: string; tools: Tool[] };
 
 export const categories: Category[] = [
-  { slug: "cat-1", titleKey: "cat1", tools: [{ slug: "create-wallpaper", titleKey: "createWallpaper" }] },
-  { slug: "cat-2", titleKey: "cat2", tools: [{ slug: "tool-1", titleKey: "cat2tool1" }] },
+  { slug: "cat-1", titleKey: "cat1", tools: [{ slug: "tool-1", titleKey: "cat1tool1" }] },
+  { slug: "cat-2", titleKey: "cat2", tools: [{ slug: "create-wallpaper", titleKey: "createWallpaper" }] },
   { slug: "cat-3", titleKey: "cat3", tools: [{ slug: "tool-1", titleKey: "cat3tool1" }] },
   { slug: "cat-4", titleKey: "cat4", tools: [{ slug: "tool-1", titleKey: "cat4tool1" }] },
   { slug: "cat-5", titleKey: "cat5", tools: [{ slug: "tool-1", titleKey: "cat5tool1" }] },
