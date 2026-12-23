@@ -6,6 +6,7 @@ export type Messages = Record<string, unknown>;
 const NAMESPACE_FILES = [
   "common.json",
   "cards.json",
+  "images.json",
   "wallpapers/colors.json",
   "wallpapers/creator.json",
 ];
