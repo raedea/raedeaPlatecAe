@@ -1,0 +1,39 @@
+{
+  "images": {
+    "choose": "Choose or drop an image",
+    "change": "Change image",
+    "preview": "Image preview",
+    "download": "Download image",
+    "loading": "Processing…",
+    "saved": "File ready:",
+    "settings": "Settings",
+    "format": "Output format",
+    "quality": "Quality",
+    "jpegWhite": "Transparent areas turn white in JPEG.",
+    "noWebp": "Your browser can’t save WebP.",
+    "capped": "The image was scaled down to fit your device’s memory.",
+    "fallback": "The library didn’t run, so the browser’s own processing was used.",
+    "smart": "Smart enhance",
+    "reset": "Reset",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "saturation": "Saturation",
+    "sharpness": "Sharpness",
+    "width": "Width",
+    "height": "Height",
+    "lock": "Keep aspect ratio",
+    "target": "Target size in KB (optional)",
+    "alreadySmall": "The original is smaller, so it was downloaded unchanged.",
+    "notSmaller": "The result isn’t smaller than the original. Try lower quality.",
+    "targetMissed": "Couldn’t reach the target at this size. Resize the image first.",
+    "errors": {
+      "unsupported-input": "Unsupported file. Use PNG, JPEG, WebP or HEIC.",
+      "heic-failed": "Couldn’t open this HEIC file. Save it as JPEG on your device and try again.",
+      "decode-failed": "Couldn’t read the image. The file may be damaged.",
+      "unsupported-format": "Your browser can’t save this format. Choose PNG or JPEG.",
+      "canvas-unavailable": "Not enough memory. Close other tabs or use a smaller image.",
+      "invalid-size": "That size is invalid or too large for this device.",
+      "unknown": "Processing failed. Try a smaller image."
+    }
+  }
+}
