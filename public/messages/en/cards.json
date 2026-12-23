@@ -1,6 +1,10 @@
 {
   "cat1": "Images",
-  "cat1tool1": "Tool 1",
+  "imageEnhance": "Enhance image",
+  "imageResize": "Resize image",
+  "imageCompress": "Compress image",
+  "imageConvert": "Convert image",
+  "createWallpaper": "Create Wallpaper",
   "cat2": "Wallpapers",
   "cat2tool1": "Tool 1",
   "cat3": "Card 3",
@@ -18,6 +22,5 @@
   "cat9": "Card 9",
   "cat9tool1": "Tool 1",
   "cat10": "Card 10",
-  "cat10tool1": "Tool 1",
-  "createWallpaper": "Create Wallpaper"
+  "cat10tool1": "Tool 1"
 }
