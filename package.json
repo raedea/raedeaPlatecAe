@@ -9,8 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "browser-image-compression": "^2.0.2",
     "heic2any": "^0.0.4",
     "jspdf": "^3.0.1",
+    "pica": "^10.0.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.9.0"
