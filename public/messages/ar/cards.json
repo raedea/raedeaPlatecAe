@@ -1,6 +1,10 @@
 {
   "cat1": "الصور",
-  "cat1tool1": "أداة 1",
+  "imageEnhance": "تحسين الصورة",
+  "imageResize": "تغيير قياس الصورة",
+  "imageCompress": "ضغط الصورة",
+  "imageConvert": "تحويل صيغة الصورة",
+  "createWallpaper": "إنشاء خلفية",
   "cat2": "الخلفيات",
   "cat2tool1": "أداة 1",
   "cat3": "بطاقة 3",
@@ -18,6 +22,5 @@
   "cat9": "بطاقة 9",
   "cat9tool1": "أداة 1",
   "cat10": "بطاقة 10",
-  "cat10tool1": "أداة 1",
-  "createWallpaper": "إنشاء خلفية"
+  "cat10tool1": "أداة 1"
 }
