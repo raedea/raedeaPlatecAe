@@ -50,4 +50,3 @@ export default function PdfSplit() {
     </PdfShell>
   );
 }
-```[cite: 1, 2, 3, 4]
