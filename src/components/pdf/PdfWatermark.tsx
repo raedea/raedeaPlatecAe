@@ -97,4 +97,3 @@ export default function PdfWatermark() {
     </PdfShell>
   );
 }
-```[cite: 12]
