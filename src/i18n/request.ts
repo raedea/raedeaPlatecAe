@@ -7,6 +7,7 @@ const NAMESPACE_FILES = [
   "common.json",
   "cards.json",
   "images.json",
+  "pdf.json",
   "wallpapers/colors.json",
   "wallpapers/creator.json",
 ];
