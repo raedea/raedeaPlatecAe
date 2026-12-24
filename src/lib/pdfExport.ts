@@ -21,4 +21,3 @@ export function canvasToBlob(canvas: HTMLCanvasElement, format: "png" | "jpeg", 
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("canvas-export"))), type, quality),
   );
 }
-```[cite: 7]
